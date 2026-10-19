@@ -361,8 +361,8 @@
   .kw-shell-guide .disease-guide-reading-grid { grid-template-columns: 170px minmax(0, 1fr); gap: 33px; }
 }
 @media (max-width: 720px) {
-  .kw-shell-guide .illustration-orbit { top: -90px; left: -125px; width: 205px; opacity: 0.7; }
-  .kw-shell-guide .illustration-pages { top: -60px; right: -95px; width: 165px; opacity: 0.7; }
+  .kw-shell-guide .illustration-orbit { top: -90px; left: -125px; width: 205px; }
+  .kw-shell-guide .illustration-pages { top: -60px; right: -95px; width: 165px; }
   .kw-shell-guide .disease-guide-page-reading > .disease-guide-back { margin: 20px 20px 14px; }
   .kw-shell-guide .kw-workspace-guide .disease-guide-page-reading > .disease-guide-header {
     min-height: 0; padding: 62px 16px 42px;

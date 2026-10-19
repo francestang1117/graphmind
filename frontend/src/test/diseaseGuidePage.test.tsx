@@ -314,6 +314,51 @@ describe("DiseaseGuidePage", () => {
     expect(screen.queryByText("为什么会发生脂质堆积？")).not.toBeInTheDocument();
   });
 
+  it("keeps answer and explanation citations scoped to their own sources", async () => {
+    const user = userEvent.setup();
+    const guideWithScopedExplanation = structuredClone(guide);
+    const point = guideWithScopedExplanation.topics
+      .find((topic) => topic.id === "what_is")
+      ?.key_points[0];
+
+    if (!point || !("explanation" in point) || !point.explanation) {
+      throw new Error("Explanation fixture is missing");
+    }
+
+    point.explanation.source_ids = [referenceSource.id];
+    api.getDiseaseGuide.mockResolvedValue(guideWithScopedExplanation);
+
+    render(<DiseaseGuidePage onOpenMySources={vi.fn()} />, { wrapper });
+    await user.click(screen.getByRole("button", { name: /认识法布雷病/ }));
+    await screen.findByRole("heading", { name: "法布雷病" });
+    await user.click(screen.getByRole("button", { name: "从基础开始了解" }));
+
+    const answerBlock = screen
+      .getByText("某些脂质可能在细胞内积累。")
+      .closest(".disease-guide-point-answer-block");
+    const explanationBlock = screen
+      .getByText("身体处理某些脂质的能力下降后，相关物质可能逐渐在细胞内积累。")
+      .closest(".disease-guide-point-explanation-block");
+
+    expect(answerBlock).not.toBeNull();
+    expect(explanationBlock).not.toBeNull();
+    expect(
+      within(answerBlock as HTMLElement).getByRole("button", {
+        name: /查看依据 1：MedlinePlus Genetics/,
+      }),
+    ).toBeVisible();
+    expect(
+      within(explanationBlock as HTMLElement).queryByRole("button", {
+        name: /查看依据 1：MedlinePlus Genetics/,
+      }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(explanationBlock as HTMLElement).getByRole("button", {
+        name: /查看依据 2：NCBI Bookshelf/,
+      }),
+    ).toBeVisible();
+  });
+
   it("keeps source numbering stable and reports search failures", async () => {
     const user = userEvent.setup();
     api.searchDiseaseGuides.mockRejectedValue(new Error("network"));

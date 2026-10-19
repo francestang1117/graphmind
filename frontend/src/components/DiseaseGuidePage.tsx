@@ -662,7 +662,10 @@ function GuidePoint({
   );
   const footerSourceIds = researchContext
     ? point.source_ids.filter((id) => !contextSourceIds.has(id))
-    : point.source_ids;
+    : [];
+  const explanationSourceIds = point.explanation?.source_ids ?? [];
+  const explanationSharesAnswerSources = Boolean(point.explanation)
+    && sameSourceIds(point.source_ids, explanationSourceIds);
 
   return (
     <article className="disease-guide-point">
@@ -694,9 +697,21 @@ function GuidePoint({
         </div>
       ) : (
         <div className="disease-guide-point-content">
-          <p className="disease-guide-point-answer">{point.text}</p>
+          <div className="disease-guide-point-answer-block">
+            <p className="disease-guide-point-answer">{point.text}</p>
+            {(!point.explanation || !explanationSharesAnswerSources) && (
+              <SourceLinks sourceIds={point.source_ids} sources={sources} onOpen={onOpenSource} />
+            )}
+          </div>
           {point.explanation && (
-            <p className="disease-guide-point-explanation">{point.explanation.text}</p>
+            <div className="disease-guide-point-explanation-block">
+              <p className="disease-guide-point-explanation">{point.explanation.text}</p>
+              <SourceLinks
+                sourceIds={explanationSharesAnswerSources ? point.source_ids : explanationSourceIds}
+                sources={sources}
+                onOpen={onOpenSource}
+              />
+            </div>
           )}
         </div>
       )}
@@ -706,6 +721,12 @@ function GuidePoint({
       )}
     </article>
   );
+}
+
+function sameSourceIds(first: string[], second: string[]) {
+  if (first.length !== second.length) return false;
+  const secondIds = new Set(second);
+  return first.every((sourceId) => secondIds.has(sourceId));
 }
 
 function ResearchClaim({
