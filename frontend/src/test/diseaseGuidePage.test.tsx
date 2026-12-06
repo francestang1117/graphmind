@@ -63,6 +63,7 @@ const guide = {
       label: "我担心家人是否会遗传",
       intro: "先从遗传方式开始。",
       topic_ids: ["what_is"],
+      point_ids: ["what-is-inheritance"],
     },
     {
       id: "treatment" as const,
@@ -111,6 +112,22 @@ const guide = {
         evidence_status: "established" as const,
         evidence_stage: "已有临床描述",
         applicability: "",
+        region: "",
+        source_ids: [referenceSource.id],
+      }, {
+        id: "what-is-inheritance",
+        text: "父母传递相关变异的方式不同。",
+        question: "这种病会怎样在家人之间遗传？",
+        explanation: {
+          text: "具体家族风险需要结合遗传检测和家系信息评估。",
+          source_ids: [referenceSource.id],
+        },
+        reading_intents: ["family"],
+        next_question_ids: [],
+        qualifier: "不同家人的表现可能不同。",
+        evidence_status: "established" as const,
+        evidence_stage: "已有遗传机制资料",
+        applicability: "用于理解家族相关性。",
         region: "",
         source_ids: [referenceSource.id],
       }],
@@ -358,6 +375,9 @@ describe("DiseaseGuidePage", () => {
     expect(new URL(window.location.href).searchParams.get("intent")).toBe("family");
     expect(new URL(window.location.href).searchParams.get("topic")).toBe("what_is");
     expect(document.getElementById("guide-topic-what_is")).toHaveAttribute("open");
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: "这种病会怎样在家人之间遗传？" })).toHaveFocus();
+    });
 
     const nextQuestion = screen.getByRole("button", {
       name: /为什么同一个病，不同人的表现会差很多？/,

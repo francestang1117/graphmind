@@ -649,6 +649,7 @@ export interface DiseaseGuideReadingPath {
   label: string;
   intro: string;
   topic_ids: string[];
+  point_ids?: string[];
 }
 
 export interface DiseaseGuideResearchContext {

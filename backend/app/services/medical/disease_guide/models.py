@@ -60,6 +60,7 @@ class DiseaseGuideReadingPath(BaseModel):
     label: str = Field(min_length=1, max_length=80)
     intro: str = Field(min_length=1, max_length=240)
     topic_ids: list[str] = Field(min_length=1, max_length=8)
+    point_ids: list[str] = Field(default_factory=list, max_length=8)
 
 
 class DiseaseGuidePoint(BaseModel):
@@ -220,6 +221,27 @@ class DiseaseGuide(BaseModel):
         if len(point_ids) != len(set(point_ids)):
             raise ValueError("guide point ids must be unique")
         point_id_set = set(point_ids)
+        points_by_topic = {
+            point.id: topic.id
+            for topic in self.topics
+            for point in topic.key_points
+        }
+        for path in self.reading_paths:
+            missing = sorted(set(path.point_ids) - point_id_set)
+            if missing:
+                raise ValueError(
+                    "reading path references unknown points: " + ", ".join(missing)
+                )
+            outside_topics = sorted(
+                point_id
+                for point_id in path.point_ids
+                if points_by_topic[point_id] not in set(path.topic_ids)
+            )
+            if outside_topics:
+                raise ValueError(
+                    "reading path points must belong to its topics: "
+                    + ", ".join(outside_topics)
+                )
         for topic in self.topics:
             for point in topic.key_points:
                 missing = sorted(set(point.next_question_ids) - point_id_set)

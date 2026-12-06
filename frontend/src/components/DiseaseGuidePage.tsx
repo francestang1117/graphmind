@@ -107,6 +107,14 @@ function openGuideTopic(topicId: string) {
   target.scrollIntoView?.({ block: "start" });
 }
 
+function focusGuidePoint(pointId: string) {
+  window.requestAnimationFrame(() => {
+    const target = document.getElementById(`guide-point-${pointId}`);
+    target?.scrollIntoView?.({ behavior: preferredScrollBehavior(), block: "center" });
+    target?.querySelector<HTMLElement>(".disease-guide-point-question")?.focus({ preventScroll: true });
+  });
+}
+
 function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
   const [query, setQuery] = useState("");
   const [selectedConcept, setSelectedConcept] = useState<DiseaseGuideSearchItem | null>(null);
@@ -212,12 +220,15 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
   const selectReadingIntent = useCallback((intent: DiseaseGuideReadingIntent) => {
     setReadingIntent(intent);
     const path = readingPaths.find((item) => item.id === intent);
-    const topicId = path?.topic_ids[0] ?? firstTopicId;
+    const pointId = path?.point_ids?.[0] ?? null;
+    const pointLocation = pointId ? pointLocations.get(pointId) : undefined;
+    const topicId = pointLocation?.topicId ?? path?.topic_ids[0] ?? firstTopicId;
     if (!topicId) return;
     setActiveTopicId(topicId);
     writeGuideUrlState(intent, topicId);
     openGuideTopic(topicId);
-  }, [firstTopicId, readingPaths]);
+    if (pointLocation) focusGuidePoint(pointLocation.point.id);
+  }, [firstTopicId, pointLocations, readingPaths]);
 
   const selectNextQuestion = useCallback((pointId: string) => {
     const location = pointLocations.get(pointId);
@@ -225,11 +236,7 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
     setActiveTopicId(location.topicId);
     writeGuideUrlState(readingIntent, location.topicId);
     openGuideTopic(location.topicId);
-    window.requestAnimationFrame(() => {
-      const target = document.getElementById(`guide-point-${pointId}`);
-      target?.scrollIntoView?.({ behavior: preferredScrollBehavior(), block: "center" });
-      target?.querySelector<HTMLElement>(".disease-guide-point-question")?.focus({ preventScroll: true });
-    });
+    focusGuidePoint(pointId);
   }, [pointLocations, readingIntent]);
 
   useEffect(() => {

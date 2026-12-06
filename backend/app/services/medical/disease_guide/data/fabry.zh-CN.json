@@ -24,7 +24,8 @@
       "id": "family",
       "label": "我担心家人是否会遗传",
       "intro": "先从遗传方式开始，再了解不同家人的表现为什么可能不同。",
-      "topic_ids": ["what_is", "possible_impacts"]
+      "topic_ids": ["what_is", "possible_impacts"],
+      "point_ids": ["what-is-inheritance"]
     },
     {
       "id": "treatment",
