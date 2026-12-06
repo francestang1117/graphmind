@@ -606,7 +606,7 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
                         ))}
                       </div>
                     )}
-                    <div className="disease-guide-topic-footer">
+                    <div className={`disease-guide-topic-footer${topic.terms?.length ? " disease-guide-topic-footer-after-terms" : ""}`}>
                       {nextTopic ? (
                           <button type="button" onClick={() => selectGuideTopic(nextTopic.id)}>
                           接着了解：{nextTopic.question}

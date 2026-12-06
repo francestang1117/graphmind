@@ -277,6 +277,73 @@
   margin-left: 6px;
 }
 
+/* Keep glossary rows and the next-reading link in one continuous rhythm. */
+.kw-shell-guide .disease-guide-terms {
+  margin-top: 22px;
+}
+.kw-shell-guide .disease-guide-term {
+  border-top-color: #d8c6a2;
+}
+.kw-shell-guide .disease-guide-term:last-child {
+  border-bottom-color: #d8c6a2;
+}
+.kw-shell-guide .disease-guide-term > summary {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 0;
+  color: #3f574b;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.kw-shell-guide .disease-guide-term > summary::before {
+  display: grid;
+  width: 24px;
+  flex: 0 0 24px;
+  place-items: center;
+  color: #2f6955;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
+}
+.kw-shell-guide .disease-guide-term-body {
+  padding: 3px 0 18px 33px;
+}
+.kw-shell-guide .disease-guide-term-body p {
+  font-size: 16px;
+  line-height: 1.7;
+}
+.kw-shell-guide .disease-guide-topic-footer-after-terms {
+  margin-top: 22px;
+  padding-top: 0;
+  border-top: 0;
+}
+.kw-shell-guide .disease-guide-topic-footer button {
+  min-height: 0;
+  padding: 5px 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #b1583a;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.55;
+}
+.kw-shell-guide .disease-guide-topic-footer button::after {
+  margin-left: 8px;
+  content: "↗";
+}
+.kw-shell-guide .disease-guide-topic-footer button:hover {
+  border-bottom-color: #b1583a;
+}
+.kw-shell-guide .disease-guide-topic-footer button:focus-visible {
+  outline: 2px solid #b1583a;
+  outline-offset: 4px;
+}
+
 .kw-shell-guide .disease-guide-reading-grid {
   display: grid;
   grid-template-columns: 225px minmax(0, 1fr);
@@ -519,4 +586,6 @@
   .kw-shell-guide .kw-workspace-guide .disease-guide-page-reading > .disease-guide-sources {
     width: min(calc(100% - 36px), 600px);
   }
+  .kw-shell-guide .disease-guide-term > summary { font-size: 16px; }
+  .kw-shell-guide .disease-guide-topic-footer button { font-size: 16px; }
 }
