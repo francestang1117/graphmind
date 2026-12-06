@@ -1,11 +1,14 @@
 import { ArrowLeft, BookOpen, ExternalLink, Search, ShieldCheck, Upload, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import MedicalTerm from "./MedicalTerm";
+import GuideIntentPicker from "./disease-guide/GuideIntentPicker";
+import GuideNextQuestions from "./disease-guide/GuideNextQuestions";
 import DiseaseTopicMap from "./disease-guide/DiseaseTopicMap";
 import { useDiseaseGuide, useDiseaseGuideSearch } from "../hooks/useDiseaseGuide";
 import "../styles/diseaseGuideReading.css";
 import type {
   DiseaseGuidePoint,
+  DiseaseGuideReadingIntent,
   DiseaseGuideSearchItem,
   DiseaseGuideSource,
   DiseaseGuideTerm,
@@ -16,6 +19,7 @@ interface DiseaseGuidePageProps {
 }
 
 const FABRY_CONCEPT_ID = "mesh:D000795";
+const GUIDE_READING_INTENTS: DiseaseGuideReadingIntent[] = ["basics", "family", "treatment", "research"];
 
 const evidenceLabels: Record<DiseaseGuidePoint["evidence_status"], string> = {
   established: "已有认识",
@@ -70,6 +74,27 @@ function scrollToGuideOverview() {
   });
 }
 
+function readGuideUrlState(): { intent: DiseaseGuideReadingIntent; topicId: string | null } {
+  if (typeof window === "undefined") return { intent: "basics", topicId: null };
+  const params = new URLSearchParams(window.location.search);
+  const requestedIntent = params.get("intent");
+  return {
+    intent: GUIDE_READING_INTENTS.includes(requestedIntent as DiseaseGuideReadingIntent)
+      ? requestedIntent as DiseaseGuideReadingIntent
+      : "basics",
+    topicId: params.get("topic"),
+  };
+}
+
+function writeGuideUrlState(intent: DiseaseGuideReadingIntent, topicId: string, replace = false) {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  url.searchParams.set("intent", intent);
+  url.searchParams.set("topic", topicId);
+  const method = replace ? "replaceState" : "pushState";
+  window.history[method]({}, "", `${url.pathname}${url.search}${url.hash}`);
+}
+
 function openGuideTopic(topicId: string) {
   const target = document.getElementById(`guide-topic-${topicId}`);
   if (!(target instanceof HTMLDetailsElement)) return;
@@ -83,6 +108,9 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
   const [query, setQuery] = useState("");
   const [selectedConcept, setSelectedConcept] = useState<DiseaseGuideSearchItem | null>(null);
   const [activeTopicId, setActiveTopicId] = useState<string | null>(null);
+  const [readingIntent, setReadingIntent] = useState<DiseaseGuideReadingIntent>(
+    () => readGuideUrlState().intent,
+  );
   const [openSourceId, setOpenSourceId] = useState<string | null>(null);
   const sourceDrawerRef = useRef<HTMLElement | null>(null);
   const sourceTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -101,6 +129,16 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
     ?? guideQuery.data?.topics[0]
     ?? null;
   const firstTopicId = firstTopic?.id ?? null;
+  const readingPaths = useMemo(() => guideQuery.data?.reading_paths ?? [], [guideQuery.data]);
+  const pointLocations = useMemo(() => {
+    const locations = new Map<string, { point: DiseaseGuidePoint; topicId: string }>();
+    guideQuery.data?.topics.forEach((topic) => {
+      topic.key_points.forEach((point) => {
+        locations.set(point.id, { point, topicId: topic.id });
+      });
+    });
+    return locations;
+  }, [guideQuery.data]);
 
   useLayoutEffect(() => {
     if (!("IntersectionObserver" in window) || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
@@ -126,6 +164,26 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
     };
   }, [selectedConcept, guideQuery.data]);
 
+  useEffect(() => {
+    if (!guideQuery.data) return undefined;
+
+    const applyUrlState = () => {
+      const { intent, topicId } = readGuideUrlState();
+      setReadingIntent(intent);
+      const validTopicId = topicId && guideQuery.data.topics.some((topic) => topic.id === topicId)
+        ? topicId
+        : null;
+      if (validTopicId) {
+        setActiveTopicId(validTopicId);
+        window.requestAnimationFrame(() => openGuideTopic(validTopicId));
+      }
+    };
+
+    applyUrlState();
+    window.addEventListener("popstate", applyUrlState);
+    return () => window.removeEventListener("popstate", applyUrlState);
+  }, [guideQuery.data]);
+
   const openSource = useCallback((sourceId: string, trigger: HTMLButtonElement) => {
     sourceTriggerRef.current = trigger;
     setOpenSourceId(sourceId);
@@ -144,8 +202,32 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
 
   const selectGuideTopic = useCallback((topicId: string) => {
     setActiveTopicId(topicId);
+    writeGuideUrlState(readingIntent, topicId);
     openGuideTopic(topicId);
-  }, []);
+  }, [readingIntent]);
+
+  const selectReadingIntent = useCallback((intent: DiseaseGuideReadingIntent) => {
+    setReadingIntent(intent);
+    const path = readingPaths.find((item) => item.id === intent);
+    const topicId = path?.topic_ids[0] ?? firstTopicId;
+    if (!topicId) return;
+    setActiveTopicId(topicId);
+    writeGuideUrlState(intent, topicId);
+    openGuideTopic(topicId);
+  }, [firstTopicId, readingPaths]);
+
+  const selectNextQuestion = useCallback((pointId: string) => {
+    const location = pointLocations.get(pointId);
+    if (!location) return;
+    setActiveTopicId(location.topicId);
+    writeGuideUrlState(readingIntent, location.topicId);
+    openGuideTopic(location.topicId);
+    window.requestAnimationFrame(() => {
+      const target = document.getElementById(`guide-point-${pointId}`);
+      target?.scrollIntoView?.({ behavior: preferredScrollBehavior(), block: "center" });
+      target?.querySelector<HTMLElement>(".disease-guide-point-question")?.focus({ preventScroll: true });
+    });
+  }, [pointLocations, readingIntent]);
 
   useEffect(() => {
     if (!selectedSource) {
@@ -208,6 +290,7 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
       guide_languages: ["zh-CN"],
     });
     setActiveTopicId(null);
+    setReadingIntent(readGuideUrlState().intent);
     sourceTriggerRef.current = null;
     setOpenSourceId(null);
   };
@@ -215,6 +298,7 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
   const selectConcept = (concept: DiseaseGuideSearchItem) => {
     setSelectedConcept(concept);
     setActiveTopicId(null);
+    setReadingIntent(readGuideUrlState().intent);
     sourceTriggerRef.current = null;
     setOpenSourceId(null);
   };
@@ -411,6 +495,12 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
             </div>
           </header>
 
+          <GuideIntentPicker
+            paths={readingPaths}
+            activeIntent={readingIntent}
+            onSelect={selectReadingIntent}
+          />
+
           <div className="disease-guide-reading-grid">
             <aside className="disease-guide-reading-index" aria-label="阅读目录">
               <div className="disease-guide-reading-index-inner">
@@ -469,6 +559,7 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
                         ? topic.id
                         : current === topic.id ? null : current
                     ));
+                    if (isOpen) writeGuideUrlState(readingIntent, topic.id, true);
                   }}
                 >
                   <summary>
@@ -493,6 +584,11 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
                           point={point}
                           sources={guideQuery.data.sources}
                           onOpenSource={openSource}
+                          nextQuestions={point.next_question_ids
+                            ?.map((pointId) => pointLocations.get(pointId)?.point)
+                            .filter((nextPoint): nextPoint is DiseaseGuidePoint => Boolean(nextPoint))
+                            ?? []}
+                          onSelectNextQuestion={selectNextQuestion}
                         />
                       ))}
                     </div>
@@ -645,10 +741,14 @@ function GuidePoint({
   point,
   sources,
   onOpenSource,
+  nextQuestions,
+  onSelectNextQuestion,
 }: {
   point: DiseaseGuidePoint;
   sources: DiseaseGuideSource[];
   onOpenSource: (sourceId: string, trigger: HTMLButtonElement) => void;
+  nextQuestions: DiseaseGuidePoint[];
+  onSelectNextQuestion: (pointId: string) => void;
 }) {
   const researchContext = point.research_context;
   const contextSourceIds = new Set(
@@ -668,7 +768,7 @@ function GuidePoint({
     && sameSourceIds(point.source_ids, explanationSourceIds);
 
   return (
-    <article className="disease-guide-point">
+    <article className="disease-guide-point" id={`guide-point-${point.id}`}>
       {(point.evidence_status !== "established" || Boolean(point.region)) && (
         <div className="disease-guide-point-heading">
           <span className={`disease-guide-evidence-status ${point.evidence_status}`}>
@@ -684,7 +784,7 @@ function GuidePoint({
         </div>
       )}
       {point.question && (
-        <h4 className="disease-guide-point-question">{point.question}</h4>
+        <h4 className="disease-guide-point-question" tabIndex={-1}>{point.question}</h4>
       )}
       {researchContext ? (
         <div className="disease-guide-research-body">
@@ -713,12 +813,24 @@ function GuidePoint({
               />
             </div>
           )}
+          {point.why_it_matters && (
+            <div className="disease-guide-point-why">
+              <span>为什么值得知道</span>
+              <p>{point.why_it_matters.text}</p>
+              <SourceLinks
+                sourceIds={point.why_it_matters.source_ids}
+                sources={sources}
+                onOpen={onOpenSource}
+              />
+            </div>
+          )}
         </div>
       )}
       {point.qualifier && <small>{point.qualifier}</small>}
       {footerSourceIds.length > 0 && (
         <SourceLinks sourceIds={footerSourceIds} sources={sources} onOpen={onOpenSource} />
       )}
+      <GuideNextQuestions questions={nextQuestions} onSelect={onSelectNextQuestion} />
     </article>
   );
 }

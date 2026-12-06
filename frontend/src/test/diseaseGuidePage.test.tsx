@@ -51,6 +51,32 @@ const guide = {
     text: "法布雷病是一种遗传性溶酶体贮积病。",
     source_ids: [source.id, referenceSource.id],
   },
+  reading_paths: [
+    {
+      id: "basics" as const,
+      label: "我刚开始了解这种病",
+      intro: "先了解疾病是什么。",
+      topic_ids: ["what_is", "treatments"],
+    },
+    {
+      id: "family" as const,
+      label: "我担心家人是否会遗传",
+      intro: "先从遗传方式开始。",
+      topic_ids: ["what_is"],
+    },
+    {
+      id: "treatment" as const,
+      label: "我想了解治疗方向",
+      intro: "先看现有治疗。",
+      topic_ids: ["treatments"],
+    },
+    {
+      id: "research" as const,
+      label: "我想看看研究进展",
+      intro: "了解研究正在解决什么问题。",
+      topic_ids: ["research_progress"],
+    },
+  ],
   topics: [
     {
       id: "what_is",
@@ -65,12 +91,28 @@ const guide = {
           text: "身体处理某些脂质的能力下降后，相关物质可能逐渐在细胞内积累。",
           source_ids: [source.id, referenceSource.id],
         },
+        why_it_matters: {
+          text: "先理解这条关系，后面看到治疗方向时会更容易知道它们在解决什么问题。",
+          source_ids: [source.id, referenceSource.id],
+        },
+        reading_intents: ["basics", "family"],
+        next_question_ids: ["point-phenotypes"],
         qualifier: "这是疾病机制概览。",
         evidence_status: "established" as const,
         evidence_stage: "已有疾病机制资料",
         applicability: "",
         region: "",
         source_ids: [source.id, referenceSource.id],
+      }, {
+        id: "point-phenotypes",
+        text: "不同人的表现可能不同。",
+        question: "为什么同一个病，不同人的表现会差很多？",
+        qualifier: "需要结合个人情况理解。",
+        evidence_status: "established" as const,
+        evidence_stage: "已有临床描述",
+        applicability: "",
+        region: "",
+        source_ids: [referenceSource.id],
       }],
       terms: [{
         id: "gla-gene",
@@ -145,6 +187,7 @@ describe("DiseaseGuidePage", () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
+    window.history.replaceState({}, "", "/");
   });
 
   it("starts with disease search and opens a source-backed public guide", async () => {
@@ -290,6 +333,38 @@ describe("DiseaseGuidePage", () => {
     expect(screen.getByRole("link", { name: /Fabry disease/ })).toHaveAttribute("href", source.url);
     await user.click(screen.getByRole("button", { name: /上传自己的资料/ }));
     expect(onOpenMySources).toHaveBeenCalledTimes(1);
+  });
+
+  it("guides readers by intent and offers source-backed next questions", async () => {
+    const user = userEvent.setup();
+    api.getDiseaseGuide.mockResolvedValue(guide);
+
+    render(<DiseaseGuidePage onOpenMySources={vi.fn()} />, { wrapper });
+    await user.click(screen.getByRole("button", { name: /认识法布雷病/ }));
+    await screen.findByRole("heading", { name: "法布雷病" });
+
+    const familyPath = screen.getByRole("button", { name: /我担心家人是否会遗传/ });
+    await user.click(familyPath);
+
+    expect(familyPath).toHaveAttribute("aria-pressed", "true");
+    expect(new URL(window.location.href).searchParams.get("intent")).toBe("family");
+    expect(new URL(window.location.href).searchParams.get("topic")).toBe("what_is");
+    expect(document.getElementById("guide-topic-what_is")).toHaveAttribute("open");
+
+    const nextQuestion = screen.getByRole("button", {
+      name: /为什么同一个病，不同人的表现会差很多？/,
+    });
+    await user.click(nextQuestion);
+
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: "为什么同一个病，不同人的表现会差很多？" })).toHaveFocus();
+    });
+    expect(new URL(window.location.href).searchParams.get("topic")).toBe("what_is");
+
+    await user.click(screen.getByRole("button", { name: /我想了解治疗方向/ }));
+    expect(new URL(window.location.href).searchParams.get("intent")).toBe("treatment");
+    expect(new URL(window.location.href).searchParams.get("topic")).toBe("treatments");
+    expect(document.getElementById("guide-topic-treatments")).toHaveAttribute("open");
   });
 
   it("keeps legacy guide points readable without optional knowledge fields", async () => {

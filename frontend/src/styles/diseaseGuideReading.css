@@ -166,6 +166,117 @@
   font-size: 12px;
 }
 
+.kw-shell-guide .disease-guide-intent-picker {
+  width: min(calc(100% - 64px), 1180px);
+  margin: 28px auto 0;
+  padding: 22px 0 25px;
+  border-top: 1px solid #d5dfd3;
+  border-bottom: 1px solid #d5dfd3;
+}
+.kw-shell-guide .disease-guide-intent-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 16px;
+}
+.kw-shell-guide .disease-guide-intent-heading h3 {
+  margin: 0;
+  color: #254739;
+  font-family: var(--guide-display-font);
+  font-size: 25px;
+  font-weight: 400;
+}
+.kw-shell-guide .disease-guide-intent-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.kw-shell-guide .disease-guide-intent-option {
+  display: flex;
+  min-height: 92px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 7px;
+  padding: 14px 15px;
+  border: 1px solid #c5d7c1;
+  border-radius: 12px;
+  background: #f8fbf4;
+  color: #315448;
+  cursor: pointer;
+  text-align: left;
+}
+.kw-shell-guide .disease-guide-intent-option strong {
+  font-size: 15px;
+  line-height: 1.45;
+}
+.kw-shell-guide .disease-guide-intent-option span {
+  color: #617161;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.kw-shell-guide .disease-guide-intent-option:hover,
+.kw-shell-guide .disease-guide-intent-option.active {
+  border-color: #315448;
+  background: #eaf4ef;
+  color: #234b3c;
+}
+.kw-shell-guide .disease-guide-intent-option:focus-visible,
+.kw-shell-guide .disease-guide-point-question:focus-visible,
+.kw-shell-guide .disease-guide-next-question-list button:focus-visible {
+  outline: 2px solid #b1583a;
+  outline-offset: 3px;
+}
+
+.kw-shell-guide .disease-guide-point-why {
+  margin-top: 21px;
+  padding-left: 15px;
+  border-left: 3px solid #d9b56c;
+}
+.kw-shell-guide .disease-guide-point-why > span {
+  color: #806321;
+  font-size: 13px;
+  font-weight: 800;
+}
+.kw-shell-guide .disease-guide-point-why p {
+  margin: 5px 0 0;
+  color: #6d5d48;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.kw-shell-guide .disease-guide-next-questions {
+  margin-top: 22px;
+  padding-top: 17px;
+  border-top: 1px solid #d5dfd3;
+}
+.kw-shell-guide .disease-guide-next-questions-label {
+  display: block;
+  margin-bottom: 9px;
+  color: #617161;
+  font-size: 13px;
+  font-weight: 750;
+}
+.kw-shell-guide .disease-guide-next-question-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.kw-shell-guide .disease-guide-next-question-list button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #b1583a;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1.55;
+  text-align: left;
+}
+.kw-shell-guide .disease-guide-next-question-list button span {
+  margin-left: 6px;
+}
+
 .kw-shell-guide .disease-guide-reading-grid {
   display: grid;
   grid-template-columns: 225px minmax(0, 1fr);
@@ -373,6 +484,19 @@
   }
   .kw-shell-guide .disease-guide-header-deck { max-width: 18em; margin: auto; font-size: 16px; }
   .kw-shell-guide .disease-guide-header > .disease-guide-meta { gap: 5px 14px; font-size: 11px; }
+  .kw-shell-guide .disease-guide-intent-picker {
+    width: min(calc(100% - 36px), 600px);
+    margin-top: 23px;
+    padding: 19px 0 21px;
+  }
+  .kw-shell-guide .disease-guide-intent-heading {
+    display: block;
+  }
+  .kw-shell-guide .disease-guide-intent-heading h3 { margin-top: 7px; font-size: 22px; }
+  .kw-shell-guide .disease-guide-intent-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kw-shell-guide .disease-guide-intent-option { min-height: 104px; padding: 12px; }
+  .kw-shell-guide .disease-guide-intent-option strong { font-size: 14px; }
+  .kw-shell-guide .disease-guide-intent-option span { font-size: 12px; }
   .kw-shell-guide .disease-guide-reading-grid {
     display: flex; flex-direction: column; gap: 37px;
     width: min(calc(100% - 36px), 600px); margin-top: 45px;

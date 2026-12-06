@@ -642,6 +642,15 @@ export interface DiseaseGuideText {
   source_ids: string[];
 }
 
+export type DiseaseGuideReadingIntent = "basics" | "family" | "treatment" | "research";
+
+export interface DiseaseGuideReadingPath {
+  id: DiseaseGuideReadingIntent;
+  label: string;
+  intro: string;
+  topic_ids: string[];
+}
+
 export interface DiseaseGuideResearchContext {
   title?: string;
   evidence_kind: "registry" | "published_results" | "review";
@@ -662,6 +671,9 @@ export interface DiseaseGuidePoint {
   text: string;
   question?: string;
   explanation?: DiseaseGuideText | null;
+  why_it_matters?: DiseaseGuideText | null;
+  reading_intents?: DiseaseGuideReadingIntent[];
+  next_question_ids?: string[];
   qualifier: string;
   evidence_status: DiseaseGuideEvidenceStatus;
   evidence_stage: string;
@@ -692,6 +704,7 @@ export interface DiseaseGuide {
   preferred_name_en: string;
   preferred_name_zh: string;
   overview: DiseaseGuideText;
+  reading_paths?: DiseaseGuideReadingPath[];
   topics: DiseaseGuideTopic[];
   sources: DiseaseGuideSource[];
 }
