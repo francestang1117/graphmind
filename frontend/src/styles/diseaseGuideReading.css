@@ -640,3 +640,95 @@
   .kw-shell-guide .disease-guide-topic-footer button { gap: 9px; }
   .kw-shell-guide .disease-guide-topic-footer strong { font-size: 17px; }
 }
+
+/* The reading page ends with navigation, not a marketing call-to-action. */
+.kw-shell-guide .kw-workspace-guide .disease-guide-page-reading > .disease-guide-next-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 32px;
+  margin-top: 64px;
+  padding: 29px 0 27px;
+  border-top: 1px solid #cbd9d0;
+  border-bottom: 1px solid #d8c6a2;
+  background: transparent;
+}
+.kw-shell-guide .kw-workspace-guide .disease-guide-page-reading > .disease-guide-next-step > div:first-child {
+  max-width: 560px;
+}
+.kw-shell-guide .kw-workspace-guide .disease-guide-page-reading > .disease-guide-next-step h3 {
+  margin: 7px 0 8px;
+  color: #244439;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  font-size: 29px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.kw-shell-guide .kw-workspace-guide .disease-guide-page-reading > .disease-guide-next-step p {
+  max-width: 52ch;
+  margin: 0;
+  color: #6d5d48;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.kw-shell-guide .kw-workspace-guide .disease-guide-page-reading > .disease-guide-next-step .disease-guide-next-actions {
+  display: flex;
+  max-width: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 17px;
+}
+.kw-shell-guide .kw-workspace-guide .disease-guide-page-reading > .disease-guide-next-step .disease-guide-topic-action,
+.kw-shell-guide .kw-workspace-guide .disease-guide-page-reading > .disease-guide-next-step .disease-guide-secondary-action,
+.kw-shell-guide .kw-workspace-guide .disease-guide-page-reading > .disease-guide-next-step .disease-guide-text-action {
+  min-height: 40px;
+  width: auto;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.kw-shell-guide .kw-workspace-guide .disease-guide-page-reading > .disease-guide-next-step .disease-guide-topic-action {
+  padding: 9px 13px;
+  border: 1px solid #c4d6c8;
+  border-radius: 7px;
+  color: #315448;
+}
+.kw-shell-guide .kw-workspace-guide .disease-guide-page-reading > .disease-guide-next-step .disease-guide-secondary-action {
+  color: #315448;
+  text-decoration: underline;
+  text-decoration-color: #9dbdae;
+  text-underline-offset: 4px;
+}
+.kw-shell-guide .kw-workspace-guide .disease-guide-page-reading > .disease-guide-next-step .disease-guide-text-action {
+  color: #887858;
+}
+.kw-shell-guide .kw-workspace-guide .disease-guide-page-reading > .disease-guide-next-step .disease-guide-topic-action:hover,
+.kw-shell-guide .kw-workspace-guide .disease-guide-page-reading > .disease-guide-next-step .disease-guide-secondary-action:hover,
+.kw-shell-guide .kw-workspace-guide .disease-guide-page-reading > .disease-guide-next-step .disease-guide-text-action:hover {
+  color: #b1583a;
+}
+
+@media (max-width: 720px) {
+  .kw-shell-guide .kw-workspace-guide .disease-guide-page-reading > .disease-guide-next-step {
+    grid-template-columns: 1fr;
+    gap: 21px;
+    margin-top: 48px;
+    padding: 24px 0 22px;
+  }
+  .kw-shell-guide .kw-workspace-guide .disease-guide-page-reading > .disease-guide-next-step h3 {
+    font-size: 25px;
+  }
+  .kw-shell-guide .kw-workspace-guide .disease-guide-page-reading > .disease-guide-next-step .disease-guide-next-actions {
+    justify-content: flex-start;
+    gap: 14px;
+  }
+  .kw-shell-guide .kw-workspace-guide .disease-guide-page-reading > .disease-guide-next-step .disease-guide-topic-action,
+  .kw-shell-guide .kw-workspace-guide .disease-guide-page-reading > .disease-guide-next-step .disease-guide-secondary-action,
+  .kw-shell-guide .kw-workspace-guide .disease-guide-page-reading > .disease-guide-next-step .disease-guide-text-action {
+    width: auto;
+  }
+}
