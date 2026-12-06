@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import type { DiseaseGuidePoint } from "../../services/api";
 
 interface GuideNextQuestionsProps {
@@ -19,7 +20,7 @@ export default function GuideNextQuestions({ questions, onSelect }: GuideNextQue
             onClick={() => onSelect(point.id)}
           >
             {point.question || point.text}
-            <span aria-hidden="true">↗</span>
+            <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden="true" />
           </button>
         ))}
       </div>

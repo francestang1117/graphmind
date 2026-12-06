@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, ExternalLink, Search, ShieldCheck, Upload, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, ExternalLink, Search, ShieldCheck, Upload, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import MedicalTerm from "./MedicalTerm";
 import GuideIntentPicker from "./disease-guide/GuideIntentPicker";
@@ -608,12 +608,20 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
                     )}
                     <div className={`disease-guide-topic-footer${topic.terms?.length ? " disease-guide-topic-footer-after-terms" : ""}`}>
                       {nextTopic ? (
-                          <button type="button" onClick={() => selectGuideTopic(nextTopic.id)}>
-                          接着了解：{nextTopic.question}
+                        <button
+                          type="button"
+                          aria-label={`接着了解：${nextTopic.question}`}
+                          onClick={() => selectGuideTopic(nextTopic.id)}
+                        >
+                          <span className="disease-guide-topic-footer-kicker">下一主题</span>
+                          <strong>{nextTopic.question}</strong>
+                          <ArrowRight size={18} aria-hidden="true" />
                         </button>
                       ) : (
                         <button type="button" onClick={scrollToGuideSources}>
-                          查看本指南参考资料
+                          <span className="disease-guide-topic-footer-kicker">核对来源</span>
+                          <strong>查看本指南参考资料</strong>
+                          <ArrowRight size={18} aria-hidden="true" />
                         </button>
                       )}
                     </div>

@@ -247,34 +247,44 @@
 }
 
 .kw-shell-guide .disease-guide-next-questions {
-  margin-top: 22px;
-  padding-top: 17px;
-  border-top: 1px solid #d5dfd3;
+  margin-top: 26px;
+  padding: 17px 0 3px;
+  border-top: 1px solid #d8c6a2;
 }
 .kw-shell-guide .disease-guide-next-questions-label {
   display: block;
-  margin-bottom: 9px;
-  color: #617161;
+  margin-bottom: 8px;
+  color: #687468;
   font-size: 13px;
   font-weight: 750;
+  letter-spacing: 0.03em;
 }
 .kw-shell-guide .disease-guide-next-question-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
+  display: grid;
+  gap: 5px;
 }
 .kw-shell-guide .disease-guide-next-question-list button {
-  padding: 0;
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 0;
   border: 0;
   background: transparent;
-  color: #b1583a;
+  color: #2f6955;
   cursor: pointer;
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: 550;
   line-height: 1.55;
   text-align: left;
 }
-.kw-shell-guide .disease-guide-next-question-list button span {
-  margin-left: 6px;
+.kw-shell-guide .disease-guide-next-question-list button:hover {
+  color: #b1583a;
+}
+.kw-shell-guide .disease-guide-next-question-list button svg {
+  flex: 0 0 auto;
+  align-self: center;
 }
 
 /* Keep glossary rows and the next-reading link in one continuous rhythm. */
@@ -315,29 +325,58 @@
   font-size: 16px;
   line-height: 1.7;
 }
+.kw-shell-guide .disease-guide-topic-footer {
+  margin-top: 26px;
+  padding-top: 15px;
+  border-top: 1px solid #d8c6a2;
+}
 .kw-shell-guide .disease-guide-topic-footer-after-terms {
   margin-top: 22px;
   padding-top: 0;
   border-top: 0;
 }
 .kw-shell-guide .disease-guide-topic-footer button {
+  display: flex;
+  width: 100%;
   min-height: 0;
-  padding: 5px 0;
+  align-items: center;
+  gap: 13px;
+  padding: 4px 0;
   border: 0;
-  border-bottom: 1px solid transparent;
   border-radius: 0;
   background: transparent;
-  color: #b1583a;
-  font-size: 17px;
-  font-weight: 650;
+  color: #315448;
   line-height: 1.55;
+  text-align: left;
+}
+.kw-shell-guide .disease-guide-topic-footer-kicker {
+  flex: 0 0 auto;
+  color: #b1583a;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+}
+.kw-shell-guide .disease-guide-topic-footer strong {
+  min-width: 0;
+  color: #315448;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.kw-shell-guide .disease-guide-topic-footer button svg {
+  margin-left: auto;
+  flex: 0 0 auto;
+  color: #b1583a;
 }
 .kw-shell-guide .disease-guide-topic-footer button::after {
-  margin-left: 8px;
-  content: "↗";
+  content: none;
 }
 .kw-shell-guide .disease-guide-topic-footer button:hover {
-  border-bottom-color: #b1583a;
+  color: #b1583a;
+}
+.kw-shell-guide .disease-guide-topic-footer button:hover strong {
+  color: #b1583a;
 }
 .kw-shell-guide .disease-guide-topic-footer button:focus-visible {
   outline: 2px solid #b1583a;
@@ -587,5 +626,6 @@
     width: min(calc(100% - 36px), 600px);
   }
   .kw-shell-guide .disease-guide-term > summary { font-size: 16px; }
-  .kw-shell-guide .disease-guide-topic-footer button { font-size: 16px; }
+  .kw-shell-guide .disease-guide-topic-footer { margin-top: 22px; }
+  .kw-shell-guide .disease-guide-topic-footer strong { font-size: 17px; }
 }
