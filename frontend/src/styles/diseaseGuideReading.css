@@ -63,11 +63,16 @@
 }
 .kw-shell-guide .disease-guide-page-reading > .disease-guide-header::after {
   position: absolute;
+  top: auto;
   right: 0;
   bottom: 0;
   left: 0;
+  width: auto;
   height: 2px;
+  border: 0;
+  border-radius: 0;
   background: #d9e2dd;
+  opacity: 1;
   content: "";
 }
 .kw-shell-guide .disease-guide-cover-illustration {
