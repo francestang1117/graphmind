@@ -254,7 +254,7 @@
 .kw-shell-guide .disease-guide-next-questions-label {
   display: block;
   margin-bottom: 8px;
-  color: #687468;
+  color: #7d715f;
   font-size: 13px;
   font-weight: 750;
   letter-spacing: 0.03em;
@@ -282,9 +282,14 @@
 .kw-shell-guide .disease-guide-next-question-list button:hover {
   color: #b1583a;
 }
+.kw-shell-guide .disease-guide-next-question-list button {
+  color: #a3563d;
+  font-weight: 600;
+}
 .kw-shell-guide .disease-guide-next-question-list button svg {
   flex: 0 0 auto;
   align-self: center;
+  color: #b1583a;
 }
 
 /* Keep glossary rows and the next-reading link in one continuous rhythm. */
@@ -303,7 +308,7 @@
   align-items: center;
   gap: 9px;
   padding: 11px 0;
-  color: #3f574b;
+  color: #3f463f;
   font-size: 17px;
   font-weight: 600;
   line-height: 1.45;
@@ -313,7 +318,7 @@
   width: 24px;
   flex: 0 0 24px;
   place-items: center;
-  color: #2f6955;
+  color: #567360;
   font-size: 22px;
   font-weight: 400;
   line-height: 1;
@@ -326,22 +331,24 @@
   line-height: 1.7;
 }
 .kw-shell-guide .disease-guide-topic-footer {
-  margin-top: 26px;
-  padding-top: 15px;
-  border-top: 1px solid #d8c6a2;
+  margin-top: 30px;
+  padding: 18px 0 20px;
+  border-top: 2px solid #315448;
+  border-bottom: 1px solid #d8e3d9;
 }
 .kw-shell-guide .disease-guide-topic-footer-after-terms {
   margin-top: 22px;
-  padding-top: 0;
+  padding-top: 18px;
   border-top: 0;
 }
 .kw-shell-guide .disease-guide-topic-footer button {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   width: 100%;
   min-height: 0;
   align-items: center;
   gap: 13px;
-  padding: 4px 0;
+  padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -350,30 +357,32 @@
   text-align: left;
 }
 .kw-shell-guide .disease-guide-topic-footer-kicker {
-  flex: 0 0 auto;
-  color: #b1583a;
-  font-size: 12px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #e3efe5;
+  color: #315448;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
   line-height: 1.4;
+  white-space: nowrap;
 }
 .kw-shell-guide .disease-guide-topic-footer strong {
   min-width: 0;
-  color: #315448;
-  font-size: 18px;
-  font-weight: 600;
+  color: #244439;
+  font-size: 19px;
+  font-weight: 650;
   line-height: 1.5;
 }
 .kw-shell-guide .disease-guide-topic-footer button svg {
-  margin-left: auto;
   flex: 0 0 auto;
-  color: #b1583a;
+  color: #315448;
 }
 .kw-shell-guide .disease-guide-topic-footer button::after {
   content: none;
 }
 .kw-shell-guide .disease-guide-topic-footer button:hover {
-  color: #b1583a;
+  color: #244439;
 }
 .kw-shell-guide .disease-guide-topic-footer button:hover strong {
   color: #b1583a;
@@ -626,6 +635,8 @@
     width: min(calc(100% - 36px), 600px);
   }
   .kw-shell-guide .disease-guide-term > summary { font-size: 16px; }
-  .kw-shell-guide .disease-guide-topic-footer { margin-top: 22px; }
+  .kw-shell-guide .disease-guide-topic-footer { margin-top: 24px; padding: 15px 0 17px; }
+  .kw-shell-guide .disease-guide-topic-footer-after-terms { padding-top: 15px; }
+  .kw-shell-guide .disease-guide-topic-footer button { gap: 9px; }
   .kw-shell-guide .disease-guide-topic-footer strong { font-size: 17px; }
 }
