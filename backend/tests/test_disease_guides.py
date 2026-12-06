@@ -156,9 +156,14 @@ def test_fabry_guide_explains_required_terms_and_research_context() -> None:
     assert all(point.research_context for point in research.key_points)
     assert {point.research_context.evidence_kind for point in research.key_points} == {"registry"}
     assert [point.research_context.title for point in research.key_points] == [
-        "研究登记入口",
+        "法布雷病研究登记总览",
         "PRX-102 儿童与青少年研究",
         "EXG110 基因治疗研究",
+    ]
+    assert [point.question for point in research.key_points] == [
+        "法布雷病有哪些研究正在登记？",
+        "儿童和青少年正在研究哪些治疗？",
+        "基因治疗研究到哪一步了？",
     ]
 
     gene_therapy = next(point for point in research.key_points if point.id == "research-gene-therapy")

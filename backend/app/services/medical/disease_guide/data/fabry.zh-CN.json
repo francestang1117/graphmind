@@ -355,6 +355,7 @@
       "key_points": [
         {
           "id": "research-registry",
+          "question": "法布雷病有哪些研究正在登记？",
           "text": "ClinicalTrials.gov 上可以看到法布雷病的观察性和干预性研究，研究对象、终点和招募状态各不相同。",
           "qualifier": "登记信息可能更新；查看具体研究时应以登记页面的更新时间、入组条件和状态为准。",
           "evidence_status": "clinical_research",
@@ -365,7 +366,7 @@
           "reading_intents": ["research"],
           "next_question_ids": ["research-prx102"],
           "research_context": {
-            "title": "研究登记入口",
+            "title": "法布雷病研究登记总览",
             "evidence_kind": "registry",
             "goal": {
               "text": "了解法布雷病有哪些观察性和干预性研究。",
@@ -383,6 +384,7 @@
         },
         {
           "id": "research-prx102",
+          "question": "儿童和青少年正在研究哪些治疗？",
           "text": "一个儿童和青少年相关的登记研究正在评估 pegunigalsidase alfa 等治疗方案；是否招募、适用年龄和地点以登记页面为准。",
           "qualifier": "这是一个具体登记项目的例子，不代表该方案已成为所有患者的标准治疗。",
           "evidence_status": "clinical_research",
@@ -411,6 +413,7 @@
         },
         {
           "id": "research-gene-therapy",
+          "question": "基因治疗研究到哪一步了？",
           "text": "部分研究正在探索基因治疗等更早期方向，包括通过一次性或持续表达的方式补充相关功能。",
           "qualifier": "早期研究的安全性、持久性和获益仍需通过后续研究确认；登记不等于已批准。",
           "evidence_status": "early_exploration",
