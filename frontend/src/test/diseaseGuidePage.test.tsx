@@ -324,7 +324,15 @@ describe("DiseaseGuidePage", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(sourceButton).toHaveFocus();
 
+    const topicDirectory = document.getElementById("disease-guide-topic-directory");
+    expect(topicDirectory).toBeInTheDocument();
+    expect(document.querySelectorAll("#disease-guide-topic-directory")).toHaveLength(1);
+    expect(document.getElementById("disease-guide-topic-index")).toBeInTheDocument();
+    const scrollIntoView = vi.fn();
+    if (topicDirectory) topicDirectory.scrollIntoView = scrollIntoView;
+
     await user.click(screen.getByRole("button", { name: "回到主题目录" }));
+    expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: "start" }));
     expect(screen.getByRole("button", { name: "认识疾病：这个病是什么，为什么会发生？" })).toHaveFocus();
 
     const sourceActions = screen.getAllByRole("button", { name: /查看本指南参考资料/ });

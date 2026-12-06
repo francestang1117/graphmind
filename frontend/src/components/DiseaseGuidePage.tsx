@@ -64,7 +64,10 @@ function scrollToGuideDirectory() {
   if (!target) return;
 
   target.scrollIntoView?.({ behavior: preferredScrollBehavior(), block: "start" });
-  target.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+  document
+    .getElementById("disease-guide-topic-index")
+    ?.querySelector<HTMLButtonElement>("button")
+    ?.focus({ preventScroll: true });
 }
 
 function scrollToGuideOverview() {
@@ -536,7 +539,11 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
                 )}
               </section>
 
-          <section className="disease-guide-topics disease-guide-reveal" aria-labelledby="disease-guide-topics-title">
+          <section
+            id="disease-guide-topic-directory"
+            className="disease-guide-topics disease-guide-reveal"
+            aria-labelledby="disease-guide-topics-title"
+          >
             <div className="disease-guide-section-heading">
               <div>
                 <span className="disease-guide-section-kicker">继续探索</span>
