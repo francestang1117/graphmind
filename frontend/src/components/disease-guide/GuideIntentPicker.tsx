@@ -17,10 +17,14 @@ export default function GuideIntentPicker({
   if (paths.length === 0) return null;
 
   return (
-    <section className="disease-guide-intent-picker" aria-labelledby="disease-guide-intent-title">
+    <section
+      id="disease-guide-intent-picker"
+      className="disease-guide-intent-picker"
+      aria-labelledby="disease-guide-intent-title"
+    >
       <div className="disease-guide-intent-heading">
         <span className="disease-guide-section-kicker">从你的问题开始</span>
-        <h3 id="disease-guide-intent-title">你想先了解哪一部分？</h3>
+        <h3 id="disease-guide-intent-title" tabIndex={-1}>你想先了解哪一部分？</h3>
       </div>
       <div className="disease-guide-intent-options">
         {paths.map((path) => {

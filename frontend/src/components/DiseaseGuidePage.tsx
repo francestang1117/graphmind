@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpen, ExternalLink, Search, ShieldCheck, Upload, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUp, BookOpen, ExternalLink, Search, ShieldCheck, Upload, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import MedicalTerm from "./MedicalTerm";
 import GuideIntentPicker from "./disease-guide/GuideIntentPicker";
@@ -70,11 +70,23 @@ function scrollToGuideDirectory() {
     ?.focus({ preventScroll: true });
 }
 
+function scrollToGuideIntent() {
+  const target = document.getElementById("disease-guide-intent-picker");
+  if (!target) return;
+
+  target.scrollIntoView?.({ behavior: preferredScrollBehavior(), block: "start" });
+  document
+    .getElementById("disease-guide-intent-title")
+    ?.focus({ preventScroll: true });
+}
+
 function scrollToGuideOverview() {
-  document.getElementById("disease-guide-overview-title")?.scrollIntoView?.({
+  const target = document.getElementById("disease-guide-overview-title");
+  target?.scrollIntoView?.({
     behavior: preferredScrollBehavior(),
     block: "start",
   });
+  target?.focus({ preventScroll: true });
 }
 
 function readGuideUrlState(): { intent: DiseaseGuideReadingIntent; topicId: string | null } {
@@ -526,9 +538,16 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
             </aside>
 
             <div className="disease-guide-article">
+              <div className="disease-guide-reading-toolbar">
+                <span>从你的问题开始</span>
+                <button type="button" onClick={scrollToGuideIntent}>
+                  <ArrowUp size={15} aria-hidden="true" />
+                  返回问题选择
+                </button>
+              </div>
               <section className="disease-guide-overview disease-guide-reveal" aria-labelledby="disease-guide-overview-title">
                 <span className="disease-guide-section-kicker">01 / THE BEGINNING</span>
-                <h3 id="disease-guide-overview-title">先认识这个病</h3>
+                <h3 id="disease-guide-overview-title" tabIndex={-1}>先认识这个病</h3>
                 <p>{guideQuery.data.overview.text}</p>
                 <SourceLinks
                   sourceIds={guideQuery.data.overview.source_ids}
@@ -553,10 +572,12 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
           >
             <div className="disease-guide-section-heading">
               <div>
-                <span className="disease-guide-section-kicker">继续探索</span>
+                <span className="disease-guide-section-kicker">主题目录 / CONTINUE</span>
                 <h3 id="disease-guide-topics-title">你可能还想知道</h3>
               </div>
-              <span className="disease-guide-topic-count">{guideQuery.data.topics.length} 个主题</span>
+              <span className="disease-guide-topic-count">
+                {guideQuery.data.topics.length} 个主题
+              </span>
             </div>
             {guideQuery.data.topics.map((topic, index) => {
               const nextTopic = guideQuery.data.topics[index + 1];
@@ -578,7 +599,10 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
                 >
                   <summary>
                     <span className="disease-guide-topic-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                    <strong>{topic.question}</strong>
+                    <span className="disease-guide-topic-summary-copy">
+                      <span className="disease-guide-topic-title">{topic.title}</span>
+                      <strong>{topic.question}</strong>
+                    </span>
                     <span className="disease-guide-summary-marker" aria-hidden="true">
                       <span className="when-closed">＋</span>
                       <span className="when-open">−</span>

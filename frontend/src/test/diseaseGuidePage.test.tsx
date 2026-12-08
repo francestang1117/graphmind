@@ -233,6 +233,8 @@ describe("DiseaseGuidePage", () => {
     await user.click(result);
 
     expect(await screen.findByRole("heading", { name: "法布雷病" })).toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "查找相关问题" })).not.toBeInTheDocument();
     expect(screen.getByText("先认识这个病")).toBeInTheDocument();
     const startButton = screen.getByRole("button", { name: "从基础开始了解" });
     await user.click(startButton);
@@ -352,6 +354,13 @@ describe("DiseaseGuidePage", () => {
     expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: "start" }));
     expect(screen.getByRole("button", { name: "认识疾病：这个病是什么，为什么会发生？" })).toHaveFocus();
 
+    const intentPicker = document.getElementById("disease-guide-intent-picker");
+    const intentScrollIntoView = vi.fn();
+    if (intentPicker) intentPicker.scrollIntoView = intentScrollIntoView;
+    await user.click(screen.getByRole("button", { name: "返回问题选择" }));
+    expect(intentScrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: "start" }));
+    expect(screen.getByRole("heading", { name: "你想先了解哪一部分？" })).toHaveFocus();
+
     const sourceActions = screen.getAllByRole("button", { name: /查看本指南参考资料/ });
     await user.click(sourceActions[sourceActions.length - 1]);
     expect(screen.getByRole("heading", { name: "本指南参考资料" })).toBeInTheDocument();
@@ -367,6 +376,12 @@ describe("DiseaseGuidePage", () => {
     render(<DiseaseGuidePage onOpenMySources={vi.fn()} />, { wrapper });
     await user.click(screen.getByRole("button", { name: /认识法布雷病/ }));
     await screen.findByRole("heading", { name: "法布雷病" });
+
+    const basicsPath = screen.getByRole("button", { name: /我刚开始了解这种病/ });
+    await user.click(basicsPath);
+    expect(document.getElementById("guide-topic-what_is")).toHaveAttribute("open");
+    expect(document.getElementById("guide-topic-what_is")?.querySelector("summary")).toHaveFocus();
+    expect(screen.getByRole("heading", { name: "为什么会发生脂质堆积？" })).not.toHaveFocus();
 
     const familyPath = screen.getByRole("button", { name: /我担心家人是否会遗传/ });
     await user.click(familyPath);
@@ -393,6 +408,7 @@ describe("DiseaseGuidePage", () => {
     expect(new URL(window.location.href).searchParams.get("intent")).toBe("treatment");
     expect(new URL(window.location.href).searchParams.get("topic")).toBe("treatments");
     expect(document.getElementById("guide-topic-treatments")).toHaveAttribute("open");
+    expect(document.getElementById("guide-topic-treatments")?.querySelector("summary")).toHaveFocus();
   });
 
   it("keeps legacy guide points readable without optional knowledge fields", async () => {

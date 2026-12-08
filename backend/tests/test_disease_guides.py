@@ -89,8 +89,16 @@ def test_fabry_guide_exposes_source_backed_reading_paths() -> None:
         "research",
     ]
     assert all(set(path.topic_ids) <= topic_ids for path in guide.reading_paths)
-    family_path = next(path for path in guide.reading_paths if path.id == "family")
-    assert family_path.point_ids == ["what-is-inheritance"]
+    assert {
+        path.id: path.point_ids
+        for path in guide.reading_paths
+    } == {
+        "basics": [],
+        "family": ["what-is-inheritance"],
+        "treatment": [],
+        "research": [],
+    }
+    assert all(set(path.point_ids) <= point_ids for path in guide.reading_paths)
     assert all(
         set(point.next_question_ids) <= point_ids
         for topic in guide.topics
