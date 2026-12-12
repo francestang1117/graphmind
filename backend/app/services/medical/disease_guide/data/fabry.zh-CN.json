@@ -13,6 +13,33 @@
     "text": "法布雷病是一种遗传性疾病。身体处理某些脂质的方式发生变化后，这些物质可能在细胞内逐渐积累。不同人的表现和严重程度差异很大，不能仅凭症状判断个人是否患病。",
     "source_ids": ["medlineplus-genetics", "genereviews-fabry"]
   },
+  "reading_paths": [
+    {
+      "id": "basics",
+      "label": "我刚开始了解这种病",
+      "intro": "先了解疾病是什么、可能影响什么，再看看治疗和研究方向。",
+      "topic_ids": ["what_is", "possible_impacts", "frequency", "treatments"]
+    },
+    {
+      "id": "family",
+      "label": "我担心家人是否会遗传",
+      "intro": "先从遗传方式开始，再了解不同家人的表现为什么可能不同。",
+      "topic_ids": ["what_is", "possible_impacts"],
+      "point_ids": ["what-is-inheritance"]
+    },
+    {
+      "id": "treatment",
+      "label": "我想了解治疗方向",
+      "intro": "先看目前有哪些治疗，再区分已经使用的方法和正在研究的方法。",
+      "topic_ids": ["treatments", "research_progress"]
+    },
+    {
+      "id": "research",
+      "label": "我想看看研究进展",
+      "intro": "了解研究想解决什么问题，以及哪些结果还没有确定。",
+      "topic_ids": ["research_progress"]
+    }
+  ],
   "topics": [
     {
       "id": "what_is",
@@ -31,6 +58,12 @@
             "text": "GLA 基因提供制造 α-半乳糖苷酶 A 的信息；当相关酶活性不足时，身体分解某些脂质的能力会下降，积累可能逐渐影响细胞和器官。",
             "source_ids": ["medlineplus-genetics", "genereviews-fabry"]
           },
+          "why_it_matters": {
+            "text": "先理解这条关系，后面看到症状、器官影响和治疗方向时会更容易知道它们在解决什么问题。",
+            "source_ids": ["medlineplus-genetics", "genereviews-fabry"]
+          },
+          "reading_intents": ["basics", "family"],
+          "next_question_ids": ["what-is-phenotypes"],
           "qualifier": "不同人的酶活性和积累程度不同，不能据此判断个人病情。",
           "evidence_status": "established",
           "evidence_stage": "已有疾病机制资料",
@@ -46,6 +79,12 @@
             "text": "基因变异、剩余酶活性、年龄和受影响的器官不同，都可能让表现不同。资料常把表现概括为经典型和迟发型，但这些名称不能替代个人评估。",
             "source_ids": ["genereviews-fabry"]
           },
+          "why_it_matters": {
+            "text": "同一个疾病名称不代表每个人都会经历相同的症状或进展，因此不能只用别人的经历判断自己或家人的情况。",
+            "source_ids": ["genereviews-fabry"]
+          },
+          "reading_intents": ["basics", "family"],
+          "next_question_ids": ["what-is-inheritance", "impacts-symptoms"],
           "qualifier": "同一家族成员的表现也可能不同；不能用表型名称推断个人病情。",
           "evidence_status": "established",
           "evidence_stage": "已有临床描述",
@@ -61,6 +100,12 @@
             "text": "儿子和女儿都可能从母亲那里继承相关变异；继承变异不代表不同家人的症状或严重程度相同，女性也可能出现从轻到重的症状或器官问题。具体家族风险需要结合遗传检测和家系信息评估。",
             "source_ids": ["genereviews-fabry"]
           },
+          "why_it_matters": {
+            "text": "这能帮助家人区分“可能传递相关变异”和“将来一定会出现相同表现”这两件不同的事。",
+            "source_ids": ["genereviews-fabry"]
+          },
+          "reading_intents": ["family"],
+          "next_question_ids": ["impacts-organs"],
           "qualifier": "不同家人的表现可能不同，家族中的遗传风险需要结合具体情况评估。",
           "evidence_status": "established",
           "evidence_stage": "已有遗传机制资料",
@@ -121,6 +166,8 @@
             "text": "早期表现可能包括疼痛发作、出汗减少、皮肤改变、胃肠道不适或听力相关变化。它们并不是法布雷病独有的症状，需要结合检查判断。",
             "source_ids": ["medlineplus-genetics"]
           },
+          "reading_intents": ["basics", "family"],
+          "next_question_ids": ["impacts-organs"],
           "qualifier": "这些表现也可能由其他原因引起；是否需要检查应由医疗专业人员判断。",
           "evidence_status": "established",
           "evidence_stage": "已有临床描述",
@@ -136,6 +183,12 @@
             "text": "脂质积累可能影响肾脏、心脏和脑血管系统，所以长期管理往往需要不同专科一起评估。",
             "source_ids": ["medlineplus-genetics", "genereviews-fabry"]
           },
+          "why_it_matters": {
+            "text": "了解可能受影响的器官，有助于理解为什么长期评估通常不只关注一种症状。",
+            "source_ids": ["medlineplus-genetics", "genereviews-fabry"]
+          },
+          "reading_intents": ["basics", "family"],
+          "next_question_ids": ["treatment-ert"],
           "qualifier": "这不是对个人预后的判断，也不意味着每位患者都会出现这些并发症。",
           "evidence_status": "established",
           "evidence_stage": "已有临床描述",
@@ -162,6 +215,8 @@
             "text": "这是公共遗传学资料给出的估计范围，不是对每个地区、每种筛查方式都适用的统一数字。筛查人群和研究方法不同，得到的比例也可能不同。",
             "source_ids": ["medlineplus-genetics"]
           },
+          "reading_intents": ["basics"],
+          "next_question_ids": ["frequency-recognition"],
           "qualifier": "估计值会受研究设计、筛查对象、地区和表型定义影响；不能用它计算个人患病概率。",
           "evidence_status": "established",
           "evidence_stage": "公共疾病资料中的估计",
@@ -177,6 +232,8 @@
             "text": "症状较轻或较晚出现时，早期不一定会把不同表现联系到同一种遗传病；研究筛查发现的病例，也不一定代表普通人群的比例。",
             "source_ids": ["genereviews-fabry"]
           },
+          "reading_intents": ["basics"],
+          "next_question_ids": ["treatment-ert"],
           "qualifier": "这是对研究人群和发现偏差的提醒，不是对某个人漏诊情况的判断。",
           "evidence_status": "established",
           "evidence_stage": "临床综述中的风险提示",
@@ -226,7 +283,9 @@
           "evidence_stage": "已用于临床",
           "applicability": "不要把指南中的治疗方向当作个人处方或治疗建议。",
           "region": "JP",
-          "source_ids": ["genereviews-fabry", "pmda-fabrazyme"]
+          "source_ids": ["genereviews-fabry", "pmda-fabrazyme"],
+          "reading_intents": ["basics", "treatment"],
+          "next_question_ids": ["treatment-chaperone"]
         },
       {
           "id": "treatment-chaperone",
@@ -241,7 +300,9 @@
           "evidence_stage": "已用于临床；适用条件受标签限制",
           "applicability": "地区批准、年龄和变异适用性都应以当地最新说明书为准。",
           "region": "JP",
-          "source_ids": ["genereviews-fabry", "pmda-galafold"]
+          "source_ids": ["genereviews-fabry", "pmda-galafold"],
+          "reading_intents": ["treatment"],
+          "next_question_ids": ["treatment-supportive"]
         },
         {
           "id": "treatment-supportive",
@@ -252,7 +313,9 @@
           "evidence_stage": "临床管理",
           "applicability": "具体方案需要与医疗专业人员讨论。",
           "region": "JP",
-          "source_ids": ["genereviews-fabry"]
+          "source_ids": ["genereviews-fabry"],
+          "reading_intents": ["treatment"],
+          "next_question_ids": ["research-registry"]
         }
       ],
       "terms": [
@@ -293,6 +356,7 @@
       "key_points": [
         {
           "id": "research-registry",
+          "question": "法布雷病有哪些研究正在登记？",
           "text": "ClinicalTrials.gov 上可以看到法布雷病的观察性和干预性研究，研究对象、终点和招募状态各不相同。",
           "qualifier": "登记信息可能更新；查看具体研究时应以登记页面的更新时间、入组条件和状态为准。",
           "evidence_status": "clinical_research",
@@ -300,8 +364,10 @@
           "applicability": "不能根据研究登记判断个人是否适合参加试验。",
           "region": "国际登记",
           "source_ids": ["clinicaltrials-fabry"],
+          "reading_intents": ["research"],
+          "next_question_ids": ["research-prx102"],
           "research_context": {
-            "title": "研究登记入口",
+            "title": "法布雷病研究登记总览",
             "evidence_kind": "registry",
             "goal": {
               "text": "了解法布雷病有哪些观察性和干预性研究。",
@@ -319,6 +385,7 @@
         },
         {
           "id": "research-prx102",
+          "question": "儿童和青少年正在研究哪些治疗？",
           "text": "一个儿童和青少年相关的登记研究正在评估 pegunigalsidase alfa 等治疗方案；是否招募、适用年龄和地点以登记页面为准。",
           "qualifier": "这是一个具体登记项目的例子，不代表该方案已成为所有患者的标准治疗。",
           "evidence_status": "clinical_research",
@@ -326,6 +393,8 @@
           "applicability": "研究参加资格需要由试验团队根据登记条件判断。",
           "region": "国际登记",
           "source_ids": ["trial-prx102"],
+          "reading_intents": ["research"],
+          "next_question_ids": ["research-gene-therapy"],
           "research_context": {
             "title": "PRX-102 儿童与青少年研究",
             "evidence_kind": "registry",
@@ -345,6 +414,7 @@
         },
         {
           "id": "research-gene-therapy",
+          "question": "基因治疗研究到哪一步了？",
           "text": "部分研究正在探索基因治疗等更早期方向，包括通过一次性或持续表达的方式补充相关功能。",
           "qualifier": "早期研究的安全性、持久性和获益仍需通过后续研究确认；登记不等于已批准。",
           "evidence_status": "early_exploration",
@@ -352,6 +422,7 @@
           "applicability": "不要把研究方向当作现有治疗或个人治疗建议。",
           "region": "国际登记",
           "source_ids": ["trial-exg110"],
+          "reading_intents": ["research"],
           "research_context": {
             "title": "EXG110 基因治疗研究",
             "evidence_kind": "registry",
