@@ -73,6 +73,70 @@ def test_fabry_guide_uses_plain_language_topic_questions() -> None:
     ]
 
 
+def test_fabry_guide_exposes_source_backed_reading_paths() -> None:
+    guide = load_guides()[("mesh:D000795", "zh-CN")]
+    topic_ids = {topic.id for topic in guide.topics}
+    point_ids = {
+        point.id
+        for topic in guide.topics
+        for point in topic.key_points
+    }
+
+    assert [path.id for path in guide.reading_paths] == [
+        "basics",
+        "family",
+        "treatment",
+        "research",
+    ]
+    assert all(set(path.topic_ids) <= topic_ids for path in guide.reading_paths)
+    assert {
+        path.id: path.point_ids
+        for path in guide.reading_paths
+    } == {
+        "basics": [],
+        "family": ["what-is-inheritance"],
+        "treatment": [],
+        "research": [],
+    }
+    assert all(set(path.point_ids) <= point_ids for path in guide.reading_paths)
+    assert all(
+        set(point.next_question_ids) <= point_ids
+        for topic in guide.topics
+        for point in topic.key_points
+    )
+    assert all(
+        set(point.why_it_matters.source_ids) <= set(point.source_ids)
+        for topic in guide.topics
+        for point in topic.key_points
+        if point.why_it_matters
+    )
+
+
+def test_guide_rejects_reading_path_with_unknown_topic() -> None:
+    payload = load_guides()[('mesh:D000795', 'zh-CN')].model_dump(mode="json")
+    payload["reading_paths"][0]["topic_ids"] = ["missing-topic"]
+
+    with pytest.raises(ValidationError, match="unknown topics"):
+        DiseaseGuide.model_validate(payload)
+
+
+def test_guide_rejects_point_with_unknown_next_question() -> None:
+    payload = load_guides()[('mesh:D000795', 'zh-CN')].model_dump(mode="json")
+    payload["topics"][0]["key_points"][0]["next_question_ids"] = ["missing-point"]
+
+    with pytest.raises(ValidationError, match="unknown next questions"):
+        DiseaseGuide.model_validate(payload)
+
+
+def test_guide_rejects_why_it_matters_sources_not_on_the_parent_point() -> None:
+    payload = load_guides()[('mesh:D000795', 'zh-CN')].model_dump(mode="json")
+    point = payload["topics"][0]["key_points"][0]
+    point["why_it_matters"]["source_ids"] = ["clinicaltrials-fabry"]
+
+    with pytest.raises(ValidationError, match="why_it_matters sources"):
+        DiseaseGuide.model_validate(payload)
+
+
 def test_fabry_guide_retains_x_linked_inheritance_context() -> None:
     guide = load_guides()[("mesh:D000795", "zh-CN")]
     source_ids = {source.id for source in guide.sources}
@@ -102,9 +166,14 @@ def test_fabry_guide_explains_required_terms_and_research_context() -> None:
     assert all(point.research_context for point in research.key_points)
     assert {point.research_context.evidence_kind for point in research.key_points} == {"registry"}
     assert [point.research_context.title for point in research.key_points] == [
-        "研究登记入口",
+        "法布雷病研究登记总览",
         "PRX-102 儿童与青少年研究",
         "EXG110 基因治疗研究",
+    ]
+    assert [point.question for point in research.key_points] == [
+        "法布雷病有哪些研究正在登记？",
+        "儿童和青少年正在研究哪些治疗？",
+        "基因治疗研究到哪一步了？",
     ]
 
     gene_therapy = next(point for point in research.key_points if point.id == "research-gene-therapy")
@@ -147,11 +216,15 @@ def test_old_guide_payload_without_optional_reading_fields_remains_compatible() 
     for source in payload["sources"]:
         source.pop("language", None)
         source.pop("usage_note", None)
+    payload.pop("reading_paths", None)
     for topic in payload["topics"]:
         topic.pop("terms", None)
         for point in topic["key_points"]:
             point.pop("question", None)
             point.pop("explanation", None)
+            point.pop("why_it_matters", None)
+            point.pop("reading_intents", None)
+            point.pop("next_question_ids", None)
             point.pop("research_context", None)
 
     restored = DiseaseGuide.model_validate(payload)
@@ -186,6 +259,7 @@ def test_guide_rejects_explanation_references_to_unknown_sources() -> None:
     point = payload["topics"][0]["key_points"][0]
     point["source_ids"] = ["missing-source"]
     point["explanation"]["source_ids"] = ["missing-source"]
+    point["why_it_matters"]["source_ids"] = ["missing-source"]
 
     with pytest.raises(ValidationError, match="unknown sources"):
         DiseaseGuide.model_validate(payload)

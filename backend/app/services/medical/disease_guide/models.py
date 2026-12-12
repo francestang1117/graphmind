@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
 GuideEvidenceStatus = Literal["established", "clinical_research", "early_exploration"]
 GuideRegionStatus = Literal["verified", "not_verified"]
 GuideStatus = Literal["available", "preparing"]
+GuideReadingIntent = Literal["basics", "family", "treatment", "research"]
 
 
 class DiseaseGuideSource(BaseModel):
@@ -52,6 +53,16 @@ class DiseaseGuideResearchContext(BaseModel):
     unknown: DiseaseGuideText
 
 
+class DiseaseGuideReadingPath(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: GuideReadingIntent
+    label: str = Field(min_length=1, max_length=80)
+    intro: str = Field(min_length=1, max_length=240)
+    topic_ids: list[str] = Field(min_length=1, max_length=8)
+    point_ids: list[str] = Field(default_factory=list, max_length=8)
+
+
 class DiseaseGuidePoint(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -59,6 +70,9 @@ class DiseaseGuidePoint(BaseModel):
     text: str = Field(min_length=1, max_length=1200)
     question: str = Field(default="", max_length=240)
     explanation: DiseaseGuideText | None = None
+    why_it_matters: DiseaseGuideText | None = None
+    reading_intents: list[GuideReadingIntent] = Field(default_factory=list, max_length=4)
+    next_question_ids: list[str] = Field(default_factory=list, max_length=4)
     qualifier: str = Field(default="", max_length=800)
     evidence_status: GuideEvidenceStatus
     evidence_stage: str = Field(default="", max_length=240)
@@ -71,6 +85,10 @@ class DiseaseGuidePoint(BaseModel):
     def validate_source_ids(self) -> "DiseaseGuidePoint":
         if len(self.source_ids) != len(set(self.source_ids)):
             raise ValueError("source_ids must not contain duplicates")
+        if len(self.reading_intents) != len(set(self.reading_intents)):
+            raise ValueError("reading_intents must not contain duplicates")
+        if len(self.next_question_ids) != len(set(self.next_question_ids)):
+            raise ValueError("next_question_ids must not contain duplicates")
         if self.evidence_status != "established" and not self.evidence_stage:
             raise ValueError("research points must declare evidence_stage")
         if self.explanation:
@@ -78,6 +96,13 @@ class DiseaseGuidePoint(BaseModel):
             if missing:
                 raise ValueError(
                     "explanation sources must be included in point source_ids: "
+                    + ", ".join(missing)
+                )
+        if self.why_it_matters:
+            missing = sorted(set(self.why_it_matters.source_ids) - set(self.source_ids))
+            if missing:
+                raise ValueError(
+                    "why_it_matters sources must be included in point source_ids: "
                     + ", ".join(missing)
                 )
         if self.research_context:
@@ -147,6 +172,7 @@ class DiseaseGuide(BaseModel):
     preferred_name_en: str = Field(min_length=1, max_length=160)
     preferred_name_zh: str = Field(min_length=1, max_length=160)
     overview: DiseaseGuideText
+    reading_paths: list[DiseaseGuideReadingPath] = Field(default_factory=list, max_length=8)
     topics: list[DiseaseGuideTopic] = Field(min_length=1, max_length=8)
     sources: list[DiseaseGuideSource] = Field(min_length=1, max_length=40)
 
@@ -157,6 +183,18 @@ class DiseaseGuide(BaseModel):
             raise ValueError("source ids must be unique")
 
         references = list(self.overview.source_ids)
+        reading_path_ids = [path.id for path in self.reading_paths]
+        if len(reading_path_ids) != len(set(reading_path_ids)):
+            raise ValueError("reading path ids must be unique")
+        topic_id_set = {topic.id for topic in self.topics}
+        for path in self.reading_paths:
+            missing = sorted(set(path.topic_ids) - topic_id_set)
+            if missing:
+                raise ValueError(
+                    "reading path references unknown topics: " + ", ".join(missing)
+                )
+
+        point_ids: list[str] = []
         for topic in self.topics:
             references.extend(topic.summary.source_ids)
             for term in topic.terms:
@@ -164,9 +202,12 @@ class DiseaseGuide(BaseModel):
                 if term.context:
                     references.extend(term.context.source_ids)
             for point in topic.key_points:
+                point_ids.append(point.id)
                 references.extend(point.source_ids)
                 if point.explanation:
                     references.extend(point.explanation.source_ids)
+                if point.why_it_matters:
+                    references.extend(point.why_it_matters.source_ids)
                 if point.research_context:
                     references.extend(
                         source_id
@@ -176,6 +217,37 @@ class DiseaseGuide(BaseModel):
                             point.research_context.unknown,
                         )
                         for source_id in claim.source_ids
+                    )
+        if len(point_ids) != len(set(point_ids)):
+            raise ValueError("guide point ids must be unique")
+        point_id_set = set(point_ids)
+        points_by_topic = {
+            point.id: topic.id
+            for topic in self.topics
+            for point in topic.key_points
+        }
+        for path in self.reading_paths:
+            missing = sorted(set(path.point_ids) - point_id_set)
+            if missing:
+                raise ValueError(
+                    "reading path references unknown points: " + ", ".join(missing)
+                )
+            outside_topics = sorted(
+                point_id
+                for point_id in path.point_ids
+                if points_by_topic[point_id] not in set(path.topic_ids)
+            )
+            if outside_topics:
+                raise ValueError(
+                    "reading path points must belong to its topics: "
+                    + ", ".join(outside_topics)
+                )
+        for topic in self.topics:
+            for point in topic.key_points:
+                missing = sorted(set(point.next_question_ids) - point_id_set)
+                if missing:
+                    raise ValueError(
+                        "point references unknown next questions: " + ", ".join(missing)
                     )
         missing = sorted(set(references) - source_ids)
         if missing:

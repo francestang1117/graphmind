@@ -15,7 +15,7 @@ export default function DiseaseTopicMap({
 }: DiseaseTopicMapProps) {
   return (
     <nav
-      id="disease-guide-topic-directory"
+      id="disease-guide-topic-index"
       className="disease-topic-map"
       aria-label={`${diseaseName}知识主题`}
     >
