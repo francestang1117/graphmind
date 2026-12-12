@@ -672,6 +672,7 @@ export interface DiseaseGuidePoint {
   text: string;
   question?: string;
   explanation?: DiseaseGuideText | null;
+  clinician_question?: DiseaseGuideText | null;
   why_it_matters?: DiseaseGuideText | null;
   reading_intents?: DiseaseGuideReadingIntent[];
   next_question_ids?: string[];

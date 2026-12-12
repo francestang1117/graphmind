@@ -127,6 +127,16 @@ def test_guide_rejects_point_with_unknown_next_question() -> None:
     with pytest.raises(ValidationError, match="unknown next questions"):
         DiseaseGuide.model_validate(payload)
 
+def test_guide_rejects_clinician_question_source_not_on_the_parent_point() -> None:
+    payload = load_guides()[('mesh:D000795', 'zh-CN')].model_dump(mode="json")
+    point = payload["topics"][0]["key_points"][0]
+    point["clinician_question"] = {
+        "text": "What should I discuss with my clinician?",
+        "source_ids": ["clinicaltrials-fabry"],
+    }
+
+    with pytest.raises(ValidationError, match="clinician_question sources"):
+        DiseaseGuide.model_validate(payload)
 
 def test_guide_rejects_why_it_matters_sources_not_on_the_parent_point() -> None:
     payload = load_guides()[('mesh:D000795', 'zh-CN')].model_dump(mode="json")
