@@ -31,6 +31,8 @@ class DiseaseGuideSource(BaseModel):
 
 
 class DiseaseGuideText(BaseModel):
+    """A piece of guide text with the IDs of the sources it cites."""
+
     model_config = ConfigDict(extra="forbid")
 
     text: str = Field(min_length=1, max_length=1600)
@@ -64,12 +66,17 @@ class DiseaseGuideReadingPath(BaseModel):
 
 
 class DiseaseGuidePoint(BaseModel):
+    """A single knowledge point within a disease guide topic."""
+
     model_config = ConfigDict(extra="forbid")
 
     id: str = Field(min_length=1, max_length=100)
     text: str = Field(min_length=1, max_length=1200)
+    # The reader-facing question that introduces this guide point.
     question: str = Field(default="", max_length=240)
     explanation: DiseaseGuideText | None = None
+    # A suggested question the reader can bring to a clinician.
+    clinician_question: DiseaseGuideText | None = None
     why_it_matters: DiseaseGuideText | None = None
     reading_intents: list[GuideReadingIntent] = Field(default_factory=list, max_length=4)
     next_question_ids: list[str] = Field(default_factory=list, max_length=4)
@@ -96,6 +103,14 @@ class DiseaseGuidePoint(BaseModel):
             if missing:
                 raise ValueError(
                     "explanation sources must be included in point source_ids: "
+                    + ", ".join(missing)
+                )
+        if self.clinician_question:
+            # The clinician question may only cite sources already listed on the guide point.
+            missing = sorted(set(self.clinician_question.source_ids) - set(self.source_ids))
+            if missing:
+                raise ValueError(
+                    "clinician_question sources must be included in point source_ids: "
                     + ", ".join(missing)
                 )
         if self.why_it_matters:
