@@ -249,6 +249,46 @@
   font-size: 16px;
   line-height: 1.7;
 }
+.kw-shell-guide .disease-guide-clinician-question {
+  margin-block: 20px;
+  padding: 14px 16px;
+  background: #f3f7f3;
+  border-inline-start: 3px solid #9ab6a5;
+  border-radius: 6px;
+}
+.disease-guide-clinician-question h5 {
+  margin: 0 0 6px;
+}
+
+.disease-guide-clinician-question p {
+  margin: 0 0 10px;
+}
+
+.disease-guide-clinician-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.disease-guide-clinician-actions > button {
+  margin-inline-start: auto;
+  min-height: 36px;
+  min-inline-size: 4.5rem;
+  white-space: nowrap;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #49685c;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.disease-guide-clinician-actions > button:focus-visible {
+  outline: 2px solid #b1583a;
+  outline-offset: 3px;
+}
 
 .kw-shell-guide .disease-guide-next-questions {
   margin-top: 26px;

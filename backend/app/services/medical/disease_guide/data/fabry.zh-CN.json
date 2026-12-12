@@ -100,6 +100,10 @@
             "text": "儿子和女儿都可能从母亲那里继承相关变异；继承变异不代表不同家人的症状或严重程度相同，女性也可能出现从轻到重的症状或器官问题。具体家族风险需要结合遗传检测和家系信息评估。",
             "source_ids": ["genereviews-fabry"]
           },
+          "clinician_question": {
+            "text": "这次就诊，我需要准备哪些家族病史信息？",
+            "source_ids": ["genereviews-fabry"]
+          },
           "why_it_matters": {
             "text": "这能帮助家人区分“可能传递相关变异”和“将来一定会出现相同表现”这两件不同的事。",
             "source_ids": ["genereviews-fabry"]

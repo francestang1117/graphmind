@@ -12,6 +12,7 @@ import type {
   DiseaseGuideSearchItem,
   DiseaseGuideSource,
   DiseaseGuideTerm,
+  DiseaseGuideText,
 } from "../services/api";
 
 interface DiseaseGuidePageProps {
@@ -876,8 +877,100 @@ function GuidePoint({
       {footerSourceIds.length > 0 && (
         <SourceLinks sourceIds={footerSourceIds} sources={sources} onOpen={onOpenSource} />
       )}
+      {point.clinician_question && (
+        <ClinicianQuestionCard
+          question={point.clinician_question}
+          sources={sources}
+          onOpenSource={onOpenSource}
+        />
+      )}
       <GuideNextQuestions questions={nextQuestions} onSelect={onSelectNextQuestion} />
     </article>
+  );
+}
+
+function ClinicianQuestionCard({
+  question,
+  sources,
+  onOpenSource,
+}: {
+  question: DiseaseGuideText;
+  sources: DiseaseGuideSource[];
+  onOpenSource: (sourceId: string, trigger: HTMLButtonElement) => void;
+}) {
+  // Track the outcome of the most recent copy attempt.
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">(
+    "idle",
+  );
+
+  // Count successful copies so each one restarts the timer.
+  const [copySuccessCount, setCopySuccessCount] = useState(0);
+
+  // Clear copy feedback after a short delay.
+  useEffect(() => {
+    if (copyStatus !== "copied") return;
+
+    const timer = window.setTimeout(() => {
+      setCopyStatus("idle");
+    }, 2000);
+
+    // Cancel the timer when the status or success count changes, or when the component unmounts.
+    return () => window.clearTimeout(timer);
+  }, [copyStatus, copySuccessCount]);
+
+  async function copyClinicianQuestion() {
+    // Clear the previous error when the user retries.
+    if (copyStatus === "error") {
+      setCopyStatus("idle");
+    }
+
+    const lines = [question.text];
+
+    // Resolve each citation ID to its title and URL.
+    for (const sourceId of question.source_ids) {
+      const source = sources.find((item) => item.id === sourceId);
+      if (source) {
+        lines.push(`${source.title}: ${source.url}`);
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      setCopyStatus("copied");
+      setCopySuccessCount((count) => count + 1);
+    } catch {
+      setCopyStatus("error");
+    }
+  }
+
+  // Alternate an invisible trailing space so consecutive successful copies
+  // change the live region text and can be announced again.
+  const copySuccessAnnouncement =
+    copySuccessCount % 2 === 0 ? "问题已复制\u00A0" : "问题已复制";
+
+  return (
+    <section className="disease-guide-clinician-question">
+      <h5>可以和医生讨论的问题</h5>
+      <p>{question.text}</p>
+
+      <div className="disease-guide-clinician-actions">
+        <SourceLinks
+          sourceIds={question.source_ids}
+          sources={sources}
+          onOpen={onOpenSource}
+        />
+        <button type="button" onClick={copyClinicianQuestion}>
+          复制
+          {copyStatus === "copied" && <span aria-hidden="true"> ✓</span>}
+        </button>
+      </div>
+      <span className="sr-only" role="status">
+        {copyStatus === "copied" && copySuccessAnnouncement}
+      </span>
+      {copyStatus === "error" && (
+        <p role="alert">复制失败，请选中上面的问题手动复制。</p>
+      )}
+    </section>
   );
 }
 

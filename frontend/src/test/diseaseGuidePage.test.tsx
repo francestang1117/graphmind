@@ -122,6 +122,10 @@ const guide = {
           text: "具体家族风险需要结合遗传检测和家系信息评估。",
           source_ids: [referenceSource.id],
         },
+        clinician_question: {
+          text: "这次就诊，我需要准备哪些家族病史信息？",
+          source_ids: [referenceSource.id],
+        },
         reading_intents: ["family"],
         next_question_ids: [],
         qualifier: "不同家人的表现可能不同。",
@@ -200,9 +204,22 @@ function wrapper({ children }: PropsWithChildren) {
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
+async function openFamilyPath(user: ReturnType<typeof userEvent.setup>) {
+  api.getDiseaseGuide.mockResolvedValue(guide);
+  render(<DiseaseGuidePage onOpenMySources={vi.fn()} />, { wrapper });
+
+  await user.click(screen.getByRole("button", { name: /认识法布雷病/ }));
+
+  const familyPath = await screen.findByRole("button", {
+    name: /我担心家人是否会遗传/,
+  });
+  await user.click(familyPath);
+}
+
 describe("DiseaseGuidePage", () => {
   afterEach(() => {
     cleanup();
+    vi.restoreAllMocks();
     vi.clearAllMocks();
     window.history.replaceState({}, "", "/");
   });
@@ -634,5 +651,51 @@ describe("DiseaseGuidePage", () => {
     });
 
     expect(extraSourceButton).toHaveFocus();
+  });
+
+  it("copies the clinician question with its source", async () => {
+    // Set up simulated clicks and a test clipboard.
+    const user = userEvent.setup();
+
+    await openFamilyPath(user);
+    expect(
+      screen.getAllByRole("heading", { name: "可以和医生讨论的问题" }),
+    ).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: "复制" }));
+
+    // Verify the screen reader status and the clipboard contents.
+    await waitFor(() => {
+      expect(screen.getByRole("status")).toHaveTextContent("问题已复制");
+    });
+    expect(await navigator.clipboard.readText()).toBe(
+      `这次就诊，我需要准备哪些家族病史信息？\n${referenceSource.title}: ${referenceSource.url}`,
+    );
+  });
+
+  it("shows a message when copying the clinician question fails", async () => {
+    // Set up simulated clicks and a test clipboard.
+    const user = userEvent.setup();
+
+    // Simulate a browser that rejects the clipboard write.
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValueOnce(
+      new Error("Clipboard blocked"),
+    );
+
+    await openFamilyPath(user);
+    await user.click(screen.getByRole("button", { name: "复制" }));
+
+    // Verify that the reader sees the error and can still copy the question manually.
+    expect(
+      await screen.findByText("复制失败，请选中上面的问题手动复制。"),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/我需要准备哪些家族病史信息/)).toBeVisible();
+
+    // Retry after the first clipboard write fails.
+    await user.click(screen.getByRole("button", { name: "复制" }));
+
+    expect(await screen.findByText("问题已复制")).toBeInTheDocument();
+    expect(
+      screen.queryByText("复制失败，请选中上面的问题手动复制。"),
+    ).not.toBeInTheDocument();
   });
 });
