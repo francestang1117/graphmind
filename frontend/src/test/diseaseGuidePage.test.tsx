@@ -653,6 +653,51 @@ describe("DiseaseGuidePage", () => {
     expect(extraSourceButton).toHaveFocus();
   });
 
+  it("closes the source drawer from the close button and backdrop, not from clicks inside", async () => {
+    const user = userEvent.setup();
+    api.getDiseaseGuide.mockResolvedValue(guide);
+    render(<DiseaseGuidePage onOpenMySources={vi.fn()} />, { wrapper });
+
+    await user.click(screen.getByRole("button", { name: /认识法布雷病/ }));
+    await screen.findByRole("heading", { name: "法布雷病" });
+
+    const sourceButton = screen.getAllByRole("button", {
+      name: /查看依据 1：MedlinePlus Genetics/,
+    })[0];
+
+    await user.click(sourceButton);
+
+    const dialog = screen.getByRole("dialog");
+    const sourceTitle = within(dialog).getByRole("heading", {
+      name: "Fabry disease",
+    });
+
+    // Guard against clicks inside the drawer bubbling to the backdrop.
+    await user.click(sourceTitle);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    const closeButton = within(dialog).getByRole("button", {
+      name: "关闭来源",
+    });
+
+    await user.click(closeButton);
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(sourceButton).toHaveFocus();
+
+    await user.click(sourceButton);
+
+    const backdrop = screen.getByRole("dialog").parentElement as HTMLElement;
+    expect(backdrop).toHaveClass("disease-guide-source-backdrop");
+    await user.click(backdrop);
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(sourceButton).toHaveFocus();
+  });
+
   it("copies the clinician question with its source", async () => {
     // Set up simulated clicks and a test clipboard.
     const user = userEvent.setup();
