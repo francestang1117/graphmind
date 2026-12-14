@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUp, BookOpen, ExternalLink, Search, ShieldCheck, Upload, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUp, BookOpen, ExternalLink, Search, ShieldCheck, Upload } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import MedicalTerm from "./MedicalTerm";
 import GuideIntentPicker from "./disease-guide/GuideIntentPicker";
@@ -14,6 +14,8 @@ import type {
   DiseaseGuideTerm,
   DiseaseGuideText,
 } from "../services/api";
+import { sourceLanguageLabels } from "./disease-guide/sourceLabels";
+import SourceDrawer from "./disease-guide/SourceDrawer";
 
 interface DiseaseGuidePageProps {
   onOpenMySources: () => void;
@@ -32,12 +34,6 @@ const researchEvidenceLabels: Record<NonNullable<DiseaseGuidePoint["research_con
   registry: "研究登记信息",
   published_results: "已公布研究结果",
   review: "综述资料",
-};
-
-const sourceLanguageLabels: Record<string, string> = {
-  "zh-CN": "中文",
-  en: "英文",
-  ja: "日文",
 };
 
 const sourceGroupDefinitions: Array<{
@@ -136,7 +132,6 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
     () => readGuideUrlState().intent,
   );
   const [openSourceId, setOpenSourceId] = useState<string | null>(null);
-  const sourceDrawerRef = useRef<HTMLElement | null>(null);
   const sourceTriggerRef = useRef<HTMLButtonElement | null>(null);
   const sourceWasOpenRef = useRef(false);
   const searchQuery = useDiseaseGuideSearch(query);
@@ -253,55 +248,16 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
   }, [pointLocations, readingIntent]);
 
   useEffect(() => {
-    if (!selectedSource) {
-      if (sourceWasOpenRef.current) {
-        sourceWasOpenRef.current = false;
-        sourceTriggerRef.current?.focus();
-      }
-      return undefined;
+    if (selectedSource) {
+      sourceWasOpenRef.current = true;
+      return;
     }
 
-    sourceWasOpenRef.current = true;
-    const drawer = sourceDrawerRef.current;
-    if (!drawer) return undefined;
-
-    drawer.focus();
-    const focusableSelector = "button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex=\"-1\"])";
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        closeSource();
-        return;
-      }
-      if (event.key !== "Tab") return;
-
-      const focusable = Array.from(drawer.querySelectorAll<HTMLElement>(focusableSelector));
-      if (focusable.length === 0) {
-        event.preventDefault();
-        drawer.focus();
-        return;
-      }
-
-      const currentIndex = focusable.indexOf(document.activeElement as HTMLElement);
-      if (event.shiftKey && (currentIndex <= 0 || currentIndex === -1)) {
-        event.preventDefault();
-        focusable[focusable.length - 1].focus();
-      } else if (!event.shiftKey && (currentIndex === focusable.length - 1 || currentIndex === -1)) {
-        event.preventDefault();
-        focusable[0].focus();
-      }
-    };
-    const keepFocusInside = (event: FocusEvent) => {
-      if (!drawer.contains(event.target as Node)) drawer.focus();
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    document.addEventListener("focusin", keepFocusInside);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.removeEventListener("focusin", keepFocusInside);
-    };
-  }, [closeSource, selectedSource]);
+    if (sourceWasOpenRef.current) {
+      sourceWasOpenRef.current = false;
+      sourceTriggerRef.current?.focus();
+    }
+  }, [selectedSource]);
 
   const openFabryGuide = () => {
     setSelectedConcept({
@@ -743,40 +699,7 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
           </section>
 
           {selectedSource && (
-            <div className="disease-guide-source-backdrop" role="presentation" onClick={closeSource}>
-              <aside
-                className="disease-guide-source-drawer"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="disease-guide-source-title"
-                ref={sourceDrawerRef}
-                tabIndex={-1}
-                onClick={(event) => event.stopPropagation()}
-              >
-                <div className="disease-guide-source-heading">
-                  <div>
-                    <span className="disease-guide-section-kicker">来源</span>
-                    <h3 id="disease-guide-source-title">{selectedSource.title}</h3>
-                  </div>
-                  <button type="button" className="disease-guide-icon-button" aria-label="关闭来源" onClick={closeSource}>
-                    <X size={18} />
-                  </button>
-                </div>
-                <p className="disease-guide-source-organization">{selectedSource.organization}</p>
-                {selectedSource.language && (
-                  <p className="disease-guide-source-checked">
-                    资料语言：{sourceLanguageLabels[selectedSource.language] ?? selectedSource.language}
-                  </p>
-                )}
-                <p className="disease-guide-source-checked">核查日期：{selectedSource.checked_at}</p>
-                {selectedSource.usage_note && (
-                  <p className="disease-guide-source-usage">本指南使用它来：{selectedSource.usage_note}</p>
-                )}
-                <a className="disease-guide-source-link" href={selectedSource.url} target="_blank" rel="noreferrer">
-                  打开原始来源 <ExternalLink size={14} />
-                </a>
-              </aside>
-            </div>
+            <SourceDrawer source={selectedSource} onClose={closeSource} />
           )}
         </>
       )}
