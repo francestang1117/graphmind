@@ -30,6 +30,38 @@ class DiseaseGuideSource(BaseModel):
     usage_note: str = Field(default="", max_length=600)
 
 
+class DiseaseGuideSourceLocator(BaseModel):
+    """Where a specific claim is supported within a cited source."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    source_id: str = Field(min_length=1, max_length=80)
+    # The source drawer displays this section label.
+    section: str = Field(min_length=1, max_length=120)
+    # An empty anchor means there is no direct link to the section.
+    anchor: str = Field(default="", max_length=120, pattern=r"^[A-Za-z0-9._:-]*$")
+    # Summarize the section in your own words.
+    note: str = Field(default="", max_length=240)
+
+
+def _check_source_locators(
+    source_ids: list[str],
+    locators: list[DiseaseGuideSourceLocator],
+    owner: str
+) -> None:
+    """Check that each locator refers to a distinct cited source."""
+    locator_source_ids = [locator.source_id for locator in locators]
+    if len(locator_source_ids) != len(set(locator_source_ids)):
+        raise ValueError("source_locators must not contain duplicate source_ids")
+
+    missing = sorted(set(locator_source_ids) - set(source_ids))
+    if missing:
+        raise ValueError(
+            f"source_locators must cite the {owner}'s source_ids: "
+            + ", ".join(missing)
+        )
+
+
 class DiseaseGuideText(BaseModel):
     """A piece of guide text with the IDs of the sources it cites."""
 
@@ -37,11 +69,17 @@ class DiseaseGuideText(BaseModel):
 
     text: str = Field(min_length=1, max_length=1600)
     source_ids: list[str] = Field(min_length=1, max_length=8)
+    source_locators: list[DiseaseGuideSourceLocator] = Field(default_factory=list, max_length=8)
 
     @model_validator(mode="after")
     def source_ids_are_unique(self) -> "DiseaseGuideText":
         if len(self.source_ids) != len(set(self.source_ids)):
             raise ValueError("source_ids must not contain duplicates")
+        return self
+
+    @model_validator(mode="after")
+    def validate_source_locators(self) -> "DiseaseGuideText":
+        _check_source_locators(self.source_ids, self.source_locators, owner="text")
         return self
 
 
@@ -86,12 +124,18 @@ class DiseaseGuidePoint(BaseModel):
     applicability: str = Field(default="", max_length=800)
     region: str = Field(default="", max_length=40)
     source_ids: list[str] = Field(min_length=1, max_length=8)
+    # These locators apply to the main answer.
+    source_locators: list[DiseaseGuideSourceLocator] = Field(default_factory=list, max_length=8)
     research_context: DiseaseGuideResearchContext | None = None
 
     @model_validator(mode="after")
     def validate_source_ids(self) -> "DiseaseGuidePoint":
         if len(self.source_ids) != len(set(self.source_ids)):
             raise ValueError("source_ids must not contain duplicates")
+        _check_source_locators(self.source_ids, self.source_locators, owner="point")
+        if self.research_context is not None and self.source_locators:
+            raise ValueError("point-level source_locators require a visible answer")
+
         if len(self.reading_intents) != len(set(self.reading_intents)):
             raise ValueError("reading_intents must not contain duplicates")
         if len(self.next_question_ids) != len(set(self.next_question_ids)):
