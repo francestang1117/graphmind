@@ -637,9 +637,17 @@ export interface DiseaseGuideSource {
   usage_note?: string;
 }
 
+export interface DiseaseGuideSourceLocator {
+  source_id: string;
+  section: string;
+  anchor: string;
+  note: string;
+}
+
 export interface DiseaseGuideText {
   text: string;
   source_ids: string[];
+  source_locators?: DiseaseGuideSourceLocator[];
 }
 
 export type DiseaseGuideReadingIntent = "basics" | "family" | "treatment" | "research";
@@ -682,6 +690,8 @@ export interface DiseaseGuidePoint {
   applicability: string;
   region: string;
   source_ids: string[];
+  // Locators for the main answer (`text`). Other claims carry their own.
+  source_locators?: DiseaseGuideSourceLocator[];
   research_context?: DiseaseGuideResearchContext | null;
 }
 
