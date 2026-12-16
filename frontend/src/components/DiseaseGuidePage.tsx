@@ -11,11 +11,24 @@ import type {
   DiseaseGuideReadingIntent,
   DiseaseGuideSearchItem,
   DiseaseGuideSource,
+  DiseaseGuideSourceLocator,
   DiseaseGuideTerm,
   DiseaseGuideText,
 } from "../services/api";
 import { sourceLanguageLabels } from "./disease-guide/sourceLabels";
 import SourceDrawer from "./disease-guide/SourceDrawer";
+
+interface OpenCitation {
+  sourceId: string;
+  // Citations to the same source can point to different sections.
+  locator: DiseaseGuideSourceLocator | null;
+}
+
+type OpenSourceHandler = (
+  sourceId: string,
+  trigger: HTMLButtonElement,
+  locator?: DiseaseGuideSourceLocator,
+) => void;
 
 interface DiseaseGuidePageProps {
   onOpenMySources: () => void;
@@ -131,7 +144,7 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
   const [readingIntent, setReadingIntent] = useState<DiseaseGuideReadingIntent>(
     () => readGuideUrlState().intent,
   );
-  const [openSourceId, setOpenSourceId] = useState<string | null>(null);
+  const [openCitation, setOpenCitation] = useState<OpenCitation | null>(null);
   const sourceTriggerRef = useRef<HTMLButtonElement | null>(null);
   const sourceWasOpenRef = useRef(false);
   const searchQuery = useDiseaseGuideSearch(query);
@@ -140,6 +153,7 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
     "zh-CN",
     "JP",
   );
+  const openSourceId = openCitation?.sourceId ?? null;
   const selectedSource = useMemo<DiseaseGuideSource | null>(() => {
     if (!guideQuery.data || !openSourceId) return null;
     return guideQuery.data.sources.find((source) => source.id === openSourceId) ?? null;
@@ -203,13 +217,17 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
     return () => window.removeEventListener("popstate", applyUrlState);
   }, [guideQuery.data]);
 
-  const openSource = useCallback((sourceId: string, trigger: HTMLButtonElement) => {
+  const openSource = useCallback((
+    sourceId: string,
+    trigger: HTMLButtonElement,
+    locator?: DiseaseGuideSourceLocator
+  ) => {
     sourceTriggerRef.current = trigger;
-    setOpenSourceId(sourceId);
+    setOpenCitation({ sourceId, locator: locator ?? null });
   }, []);
 
   const closeSource = useCallback(() => {
-    setOpenSourceId(null);
+    setOpenCitation(null);
   }, []);
 
   const setInitialTopicOpen = useCallback((element: HTMLDetailsElement | null) => {
@@ -271,7 +289,7 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
     setActiveTopicId(null);
     setReadingIntent(readGuideUrlState().intent);
     sourceTriggerRef.current = null;
-    setOpenSourceId(null);
+    setOpenCitation(null);
   };
 
   const selectConcept = (concept: DiseaseGuideSearchItem) => {
@@ -279,7 +297,7 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
     setActiveTopicId(null);
     setReadingIntent(readGuideUrlState().intent);
     sourceTriggerRef.current = null;
-    setOpenSourceId(null);
+    setOpenCitation(null);
   };
 
   if (!selectedConcept) {
@@ -716,7 +734,7 @@ function GuidePoint({
 }: {
   point: DiseaseGuidePoint;
   sources: DiseaseGuideSource[];
-  onOpenSource: (sourceId: string, trigger: HTMLButtonElement) => void;
+  onOpenSource: OpenSourceHandler;
   nextQuestions: DiseaseGuidePoint[];
   onSelectNextQuestion: (pointId: string) => void;
 }) {
@@ -819,7 +837,7 @@ function ClinicianQuestionCard({
 }: {
   question: DiseaseGuideText;
   sources: DiseaseGuideSource[];
-  onOpenSource: (sourceId: string, trigger: HTMLButtonElement) => void;
+  onOpenSource: OpenSourceHandler;
 }) {
   // Track the outcome of the most recent copy attempt.
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">(
@@ -912,7 +930,7 @@ function ResearchClaim({
   title: string;
   claim: { text: string; source_ids: string[] };
   sources: DiseaseGuideSource[];
-  onOpen: (sourceId: string, trigger: HTMLButtonElement) => void;
+  onOpen: OpenSourceHandler;
 }) {
   return (
     <div className="disease-guide-context-row">
@@ -937,7 +955,7 @@ function SourceLinks({
 }: {
   sourceIds: string[];
   sources: DiseaseGuideSource[];
-  onOpen: (sourceId: string, trigger: HTMLButtonElement) => void;
+  onOpen: OpenSourceHandler;
 }) {
   const sourceById = new Map(sources.map((source) => [source.id, source]));
   return (
