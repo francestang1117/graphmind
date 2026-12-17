@@ -115,7 +115,21 @@
           "evidence_stage": "已有遗传机制资料",
           "applicability": "用于理解疾病的遗传特点和家族相关性。",
           "region": "",
-          "source_ids": ["medlineplus-genetics", "genereviews-fabry"]
+          "source_ids": ["medlineplus-genetics", "genereviews-fabry"],
+          "source_locators": [
+            {
+              "source_id": "medlineplus-genetics",
+              "section": "Inheritance",
+              "anchor": "inheritance",
+              "note": "这一节解释了法布雷病的 X 连锁遗传方式。"
+            },
+            {
+              "source_id": "genereviews-fabry",
+              "section": "Genetic Counseling › Risk to Family Members",
+              "anchor": "fabry.Risk_to_Family_Members",
+              "note": "这一节说明了父母各自如何把相关变异传给子女。"
+            }
+          ]
         }
       ],
       "terms": [

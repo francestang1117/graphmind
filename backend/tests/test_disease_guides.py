@@ -335,6 +335,22 @@ def test_fabry_guide_retains_x_linked_inheritance_context() -> None:
     assert inheritance.explanation.source_ids == ["genereviews-fabry"]
     assert set(inheritance.source_ids) <= source_ids
 
+
+def test_fabry_inheritance_answer_points_to_supporting_source_sections() -> None:
+    guide = load_guides()[("mesh:D000795", "zh-CN")]
+    what_is = next(topic for topic in guide.topics if topic.id == "what_is")
+    inheritance = next(
+        point for point in what_is.key_points if point.id == "what-is-inheritance"
+    )
+    locators = {
+        locator.source_id: locator
+        for locator in inheritance.source_locators
+    }
+    # Section names and anchors are verified by hand during content review.
+    assert set(locators) == {"medlineplus-genetics", "genereviews-fabry"}
+    assert all(locator.section and locator.note for locator in locators.values())
+
+
 def test_fabry_guide_explains_required_terms_and_research_context() -> None:
     guide = load_guides()[('mesh:D000795', 'zh-CN')]
     what_is = next(topic for topic in guide.topics if topic.id == "what_is")
