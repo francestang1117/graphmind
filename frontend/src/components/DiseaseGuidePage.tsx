@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUp, BookOpen, ExternalLink, Search, ShieldCheck, Upload, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUp, BookOpen, ExternalLink, Search, ShieldCheck, Upload } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import MedicalTerm from "./MedicalTerm";
 import GuideIntentPicker from "./disease-guide/GuideIntentPicker";
@@ -11,9 +11,24 @@ import type {
   DiseaseGuideReadingIntent,
   DiseaseGuideSearchItem,
   DiseaseGuideSource,
+  DiseaseGuideSourceLocator,
   DiseaseGuideTerm,
   DiseaseGuideText,
 } from "../services/api";
+import { sourceLanguageLabels } from "./disease-guide/sourceLabels";
+import SourceDrawer from "./disease-guide/SourceDrawer";
+
+interface OpenCitation {
+  sourceId: string;
+  // Citations to the same source can point to different sections.
+  locator: DiseaseGuideSourceLocator | null;
+}
+
+type OpenSourceHandler = (
+  sourceId: string,
+  trigger: HTMLButtonElement,
+  locator?: DiseaseGuideSourceLocator,
+) => void;
 
 interface DiseaseGuidePageProps {
   onOpenMySources: () => void;
@@ -32,12 +47,6 @@ const researchEvidenceLabels: Record<NonNullable<DiseaseGuidePoint["research_con
   registry: "研究登记信息",
   published_results: "已公布研究结果",
   review: "综述资料",
-};
-
-const sourceLanguageLabels: Record<string, string> = {
-  "zh-CN": "中文",
-  en: "英文",
-  ja: "日文",
 };
 
 const sourceGroupDefinitions: Array<{
@@ -135,8 +144,7 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
   const [readingIntent, setReadingIntent] = useState<DiseaseGuideReadingIntent>(
     () => readGuideUrlState().intent,
   );
-  const [openSourceId, setOpenSourceId] = useState<string | null>(null);
-  const sourceDrawerRef = useRef<HTMLElement | null>(null);
+  const [openCitation, setOpenCitation] = useState<OpenCitation | null>(null);
   const sourceTriggerRef = useRef<HTMLButtonElement | null>(null);
   const sourceWasOpenRef = useRef(false);
   const searchQuery = useDiseaseGuideSearch(query);
@@ -145,6 +153,7 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
     "zh-CN",
     "JP",
   );
+  const openSourceId = openCitation?.sourceId ?? null;
   const selectedSource = useMemo<DiseaseGuideSource | null>(() => {
     if (!guideQuery.data || !openSourceId) return null;
     return guideQuery.data.sources.find((source) => source.id === openSourceId) ?? null;
@@ -208,13 +217,17 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
     return () => window.removeEventListener("popstate", applyUrlState);
   }, [guideQuery.data]);
 
-  const openSource = useCallback((sourceId: string, trigger: HTMLButtonElement) => {
+  const openSource = useCallback((
+    sourceId: string,
+    trigger: HTMLButtonElement,
+    locator?: DiseaseGuideSourceLocator
+  ) => {
     sourceTriggerRef.current = trigger;
-    setOpenSourceId(sourceId);
+    setOpenCitation({ sourceId, locator: locator ?? null });
   }, []);
 
   const closeSource = useCallback(() => {
-    setOpenSourceId(null);
+    setOpenCitation(null);
   }, []);
 
   const setInitialTopicOpen = useCallback((element: HTMLDetailsElement | null) => {
@@ -253,55 +266,16 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
   }, [pointLocations, readingIntent]);
 
   useEffect(() => {
-    if (!selectedSource) {
-      if (sourceWasOpenRef.current) {
-        sourceWasOpenRef.current = false;
-        sourceTriggerRef.current?.focus();
-      }
-      return undefined;
+    if (selectedSource) {
+      sourceWasOpenRef.current = true;
+      return;
     }
 
-    sourceWasOpenRef.current = true;
-    const drawer = sourceDrawerRef.current;
-    if (!drawer) return undefined;
-
-    drawer.focus();
-    const focusableSelector = "button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex=\"-1\"])";
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        closeSource();
-        return;
-      }
-      if (event.key !== "Tab") return;
-
-      const focusable = Array.from(drawer.querySelectorAll<HTMLElement>(focusableSelector));
-      if (focusable.length === 0) {
-        event.preventDefault();
-        drawer.focus();
-        return;
-      }
-
-      const currentIndex = focusable.indexOf(document.activeElement as HTMLElement);
-      if (event.shiftKey && (currentIndex <= 0 || currentIndex === -1)) {
-        event.preventDefault();
-        focusable[focusable.length - 1].focus();
-      } else if (!event.shiftKey && (currentIndex === focusable.length - 1 || currentIndex === -1)) {
-        event.preventDefault();
-        focusable[0].focus();
-      }
-    };
-    const keepFocusInside = (event: FocusEvent) => {
-      if (!drawer.contains(event.target as Node)) drawer.focus();
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    document.addEventListener("focusin", keepFocusInside);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.removeEventListener("focusin", keepFocusInside);
-    };
-  }, [closeSource, selectedSource]);
+    if (sourceWasOpenRef.current) {
+      sourceWasOpenRef.current = false;
+      sourceTriggerRef.current?.focus();
+    }
+  }, [selectedSource]);
 
   const openFabryGuide = () => {
     setSelectedConcept({
@@ -315,7 +289,7 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
     setActiveTopicId(null);
     setReadingIntent(readGuideUrlState().intent);
     sourceTriggerRef.current = null;
-    setOpenSourceId(null);
+    setOpenCitation(null);
   };
 
   const selectConcept = (concept: DiseaseGuideSearchItem) => {
@@ -323,7 +297,7 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
     setActiveTopicId(null);
     setReadingIntent(readGuideUrlState().intent);
     sourceTriggerRef.current = null;
-    setOpenSourceId(null);
+    setOpenCitation(null);
   };
 
   if (!selectedConcept) {
@@ -553,6 +527,7 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
                 <SourceLinks
                   sourceIds={guideQuery.data.overview.source_ids}
                   sources={guideQuery.data.sources}
+                  locators={guideQuery.data.overview.source_locators}
                   onOpen={openSource}
                 />
                 {firstTopic && (
@@ -614,6 +589,7 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
                     <SourceLinks
                       sourceIds={topic.summary.source_ids}
                       sources={guideQuery.data.sources}
+                      locators={topic.summary.source_locators}
                       onOpen={openSource}
                     />
                     <div className="disease-guide-points">
@@ -743,40 +719,11 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
           </section>
 
           {selectedSource && (
-            <div className="disease-guide-source-backdrop" role="presentation" onClick={closeSource}>
-              <aside
-                className="disease-guide-source-drawer"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="disease-guide-source-title"
-                ref={sourceDrawerRef}
-                tabIndex={-1}
-                onClick={(event) => event.stopPropagation()}
-              >
-                <div className="disease-guide-source-heading">
-                  <div>
-                    <span className="disease-guide-section-kicker">来源</span>
-                    <h3 id="disease-guide-source-title">{selectedSource.title}</h3>
-                  </div>
-                  <button type="button" className="disease-guide-icon-button" aria-label="关闭来源" onClick={closeSource}>
-                    <X size={18} />
-                  </button>
-                </div>
-                <p className="disease-guide-source-organization">{selectedSource.organization}</p>
-                {selectedSource.language && (
-                  <p className="disease-guide-source-checked">
-                    资料语言：{sourceLanguageLabels[selectedSource.language] ?? selectedSource.language}
-                  </p>
-                )}
-                <p className="disease-guide-source-checked">核查日期：{selectedSource.checked_at}</p>
-                {selectedSource.usage_note && (
-                  <p className="disease-guide-source-usage">本指南使用它来：{selectedSource.usage_note}</p>
-                )}
-                <a className="disease-guide-source-link" href={selectedSource.url} target="_blank" rel="noreferrer">
-                  打开原始来源 <ExternalLink size={14} />
-                </a>
-              </aside>
-            </div>
+            <SourceDrawer
+              source={selectedSource}
+              locator={openCitation?.locator}
+              onClose={closeSource}
+            />
           )}
         </>
       )}
@@ -793,7 +740,7 @@ function GuidePoint({
 }: {
   point: DiseaseGuidePoint;
   sources: DiseaseGuideSource[];
-  onOpenSource: (sourceId: string, trigger: HTMLButtonElement) => void;
+  onOpenSource: OpenSourceHandler;
   nextQuestions: DiseaseGuidePoint[];
   onSelectNextQuestion: (pointId: string) => void;
 }) {
@@ -811,8 +758,13 @@ function GuidePoint({
     ? point.source_ids.filter((id) => !contextSourceIds.has(id))
     : [];
   const explanationSourceIds = point.explanation?.source_ids ?? [];
+  const answerLocators = point.source_locators ?? [];
+  const explanationLocators = point.explanation?.source_locators ?? [];
+
+  // Merge the citation rows only when they would open identical drawers.
   const explanationSharesAnswerSources = Boolean(point.explanation)
-    && sameSourceIds(point.source_ids, explanationSourceIds);
+    && sameSourceIds(point.source_ids, explanationSourceIds)
+    && sameLocators(answerLocators, explanationLocators);
 
   return (
     <article className="disease-guide-point" id={`guide-point-${point.id}`}>
@@ -847,7 +799,12 @@ function GuidePoint({
           <div className="disease-guide-point-answer-block">
             <p className="disease-guide-point-answer">{point.text}</p>
             {(!point.explanation || !explanationSharesAnswerSources) && (
-              <SourceLinks sourceIds={point.source_ids} sources={sources} onOpen={onOpenSource} />
+              <SourceLinks
+                sourceIds={point.source_ids}
+                sources={sources}
+                locators={answerLocators}
+                onOpen={onOpenSource}
+              />
             )}
           </div>
           {point.explanation && (
@@ -856,6 +813,7 @@ function GuidePoint({
               <SourceLinks
                 sourceIds={explanationSharesAnswerSources ? point.source_ids : explanationSourceIds}
                 sources={sources}
+                locators={explanationLocators}
                 onOpen={onOpenSource}
               />
             </div>
@@ -867,6 +825,7 @@ function GuidePoint({
               <SourceLinks
                 sourceIds={point.why_it_matters.source_ids}
                 sources={sources}
+                locators={point.why_it_matters.source_locators}
                 onOpen={onOpenSource}
               />
             </div>
@@ -896,7 +855,7 @@ function ClinicianQuestionCard({
 }: {
   question: DiseaseGuideText;
   sources: DiseaseGuideSource[];
-  onOpenSource: (sourceId: string, trigger: HTMLButtonElement) => void;
+  onOpenSource: OpenSourceHandler;
 }) {
   // Track the outcome of the most recent copy attempt.
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">(
@@ -957,6 +916,7 @@ function ClinicianQuestionCard({
         <SourceLinks
           sourceIds={question.source_ids}
           sources={sources}
+          locators={question.source_locators}
           onOpen={onOpenSource}
         />
         <button type="button" onClick={copyClinicianQuestion}>
@@ -980,6 +940,19 @@ function sameSourceIds(first: string[], second: string[]) {
   return first.every((sourceId) => secondIds.has(sourceId));
 }
 
+function sameLocators(first: DiseaseGuideSourceLocator[], second: DiseaseGuideSourceLocator[]) {
+  if (first.length !== second.length) return false;
+
+  const secondBySourceId = new Map(second.map((locator) => [locator.source_id, locator]));
+  return first.every((locator) => {
+    const other = secondBySourceId.get(locator.source_id);
+    return other !== undefined
+      && other.section === locator.section
+      && other.anchor === locator.anchor
+      && other.note === locator.note;
+  });
+}
+
 function ResearchClaim({
   title,
   claim,
@@ -987,15 +960,20 @@ function ResearchClaim({
   onOpen,
 }: {
   title: string;
-  claim: { text: string; source_ids: string[] };
+  claim: DiseaseGuideText;
   sources: DiseaseGuideSource[];
-  onOpen: (sourceId: string, trigger: HTMLButtonElement) => void;
+  onOpen: OpenSourceHandler;
 }) {
   return (
     <div className="disease-guide-context-row">
       <h4>{title}</h4>
       <p>{claim.text}</p>
-      <SourceLinks sourceIds={claim.source_ids} sources={sources} onOpen={onOpen} />
+      <SourceLinks
+        sourceIds={claim.source_ids}
+        sources={sources}
+        locators={claim.source_locators}
+        onOpen={onOpen}
+      />
     </div>
   );
 }
@@ -1010,13 +988,16 @@ function termSourceIds(term: DiseaseGuideTerm) {
 function SourceLinks({
   sourceIds,
   sources,
+  locators = [],
   onOpen,
 }: {
   sourceIds: string[];
   sources: DiseaseGuideSource[];
-  onOpen: (sourceId: string, trigger: HTMLButtonElement) => void;
+  locators?: DiseaseGuideSourceLocator[];
+  onOpen: OpenSourceHandler;
 }) {
   const sourceById = new Map(sources.map((source) => [source.id, source]));
+  const locatorBySourceId = new Map(locators.map((locator) => [locator.source_id, locator]));
   return (
     <div className="disease-guide-source-links" aria-label="引用来源">
       <span>依据</span>
@@ -1032,7 +1013,7 @@ function SourceLinks({
               key={sourceId}
               title={source.title}
               aria-label={`查看依据 ${index + 1}：${source.organization} · ${source.title}`}
-              onClick={(event) => onOpen(sourceId, event.currentTarget)}
+              onClick={(event) => onOpen(sourceId, event.currentTarget, locatorBySourceId.get(sourceId))}
             >
               [{index + 1}]
             </button>

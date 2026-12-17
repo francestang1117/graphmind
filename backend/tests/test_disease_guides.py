@@ -13,7 +13,11 @@ from app.api.endpoints.disease_guides import (
     search_disease_guide_concepts,
 )
 from app.core.errors import AppError, register_error_handlers
-from app.services.medical.disease_guide.models import DiseaseGuide
+from app.services.medical.disease_guide.models import (
+    DiseaseGuide,
+    DiseaseGuidePoint,
+    DiseaseGuideSourceLocator,
+)
 from app.services.medical.disease_guide.repository import load_guides
 
 
@@ -147,6 +151,172 @@ def test_guide_rejects_why_it_matters_sources_not_on_the_parent_point() -> None:
         DiseaseGuide.model_validate(payload)
 
 
+def test_guide_accepts_source_locator_for_a_cited_point_source() -> None:
+    payload = load_guides()[("mesh:D000795", "zh-CN")].model_dump(mode="json")
+    point = payload["topics"][0]["key_points"][0]
+    source_id = point["source_ids"][0]
+    point["source_locators"] = [
+        {"source_id": source_id, "section": "Example section", "anchor": "example-section"}
+    ]
+
+    validated_guide = DiseaseGuide.model_validate(payload)
+
+    locators = validated_guide.topics[0].key_points[0].source_locators
+    assert len(locators) == 1
+    assert locators[0].source_id == source_id
+    assert locators[0].section == "Example section"
+    assert locators[0].anchor == "example-section"
+
+
+def test_guide_rejects_locator_for_source_not_cited_by_point() -> None:
+    payload = load_guides()[("mesh:D000795", "zh-CN")].model_dump(mode="json")
+    point = payload["topics"][0]["key_points"][0]
+    point["source_locators"] = [
+        {"source_id": "clinicaltrials-fabry", "section": "Example section"}
+    ]
+
+    with pytest.raises(
+        ValidationError,
+        match="source_locators must cite the point's source_ids: clinicaltrials-fabry",
+    ):
+        DiseaseGuide.model_validate(payload)
+
+
+def test_guide_rejects_locator_for_source_not_cited_by_explanation() -> None:
+    payload = load_guides()[("mesh:D000795", "zh-CN")].model_dump(mode="json")
+    point = next(
+        point
+        for point in payload["topics"][0]["key_points"]
+        if point["id"] == "what-is-inheritance"
+    )
+
+    # Use a source cited by the answer to verify the explanation checks its own citations.
+    assert "medlineplus-genetics" in point["source_ids"]
+    assert "medlineplus-genetics" not in point["explanation"]["source_ids"]
+
+    point["explanation"]["source_locators"] = [
+        {"source_id": "medlineplus-genetics", "section": "Example section"}
+    ]
+
+    with pytest.raises(
+        ValidationError,
+        match="source_locators must cite the text's source_ids: medlineplus-genetics",
+    ):
+        DiseaseGuide.model_validate(payload)
+
+
+def test_guide_rejects_duplicate_locators_for_one_point_source() -> None:
+    payload = load_guides()[("mesh:D000795", "zh-CN")].model_dump(mode="json")
+    point = payload["topics"][0]["key_points"][0]
+    source_id = point["source_ids"][0]
+    point["source_locators"] = [
+        {"source_id": source_id, "section": "First section"},
+        {"source_id": source_id, "section": "Second section"},
+    ]
+
+    with pytest.raises(
+        ValidationError,
+        match="source_locators must not contain duplicate source_ids",
+    ):
+        DiseaseGuide.model_validate(payload)
+
+
+@pytest.mark.parametrize("anchor", ["#example-section", "example section", "guide/section"])
+def test_source_locator_rejects_invalid_anchor(anchor: str) -> None:
+    with pytest.raises(ValidationError) as exc_info:
+        DiseaseGuideSourceLocator(
+            source_id="example-source",
+            section="Example section",
+            anchor=anchor,
+        )
+
+    error = exc_info.value.errors()[0]
+    assert error["loc"] == ("anchor",)
+    assert error["type"] == "string_pattern_mismatch"
+
+
+@pytest.mark.parametrize(
+    ("field_name", "max_length"),
+    [("section", 120), ("note", 240)],
+)
+def test_source_locator_rejects_overlong_text(
+    field_name: str, max_length: int
+) -> None:
+    payload = {"source_id": "example-source", "section": "Example section"}
+    payload[field_name] = "x" * (max_length + 1)
+
+    with pytest.raises(ValidationError) as exc_info:
+        DiseaseGuideSourceLocator.model_validate(payload)
+
+    error = exc_info.value.errors()[0]
+    assert error["loc"] == (field_name,)
+    assert error["type"] == "string_too_long"
+
+
+def test_point_accepts_separate_locators_for_answer_and_explanation() -> None:
+    source_id = "example-source"
+    point = DiseaseGuidePoint.model_validate({
+        "id": "example-point",
+        "text": "Example answer",
+        "evidence_status": "established",
+        "source_ids": [source_id],
+        "source_locators": [
+            {"source_id": source_id, "section": "Answer section"}
+        ],
+        "explanation": {
+            "text": "Example explanation",
+            "source_ids": [source_id],
+            "source_locators": [
+                {"source_id": source_id, "section": "Explanation section"}
+            ],
+        },
+    })
+
+    assert point.source_locators[0].section == "Answer section"
+    assert point.explanation is not None
+    assert point.explanation.source_locators[0].section == "Explanation section"
+
+
+def test_guide_rejects_point_level_locator_on_research_card() -> None:
+    payload = load_guides()[("mesh:D000795", "zh-CN")].model_dump(mode="json")
+    research_topic = next(
+        topic for topic in payload["topics"] if topic["id"] == "research_progress"
+    )
+
+    point = research_topic["key_points"][0]
+    assert point["research_context"] is not None
+
+    # Use a cited source so validation reaches the research-card rule.
+    point["source_locators"] = [
+        {"source_id": point["source_ids"][0], "section": "Example section"}
+    ]
+
+    with pytest.raises(
+        ValidationError,
+        match="point-level source_locators require a visible answer",
+    ):
+        DiseaseGuide.model_validate(payload)
+
+
+def test_point_defaults_to_empty_source_locators() -> None:
+    point = DiseaseGuidePoint.model_validate(
+        {
+            "id": "example-point",
+            "text": "Example answer",
+            "evidence_status": "established",
+            "source_ids": ["example-source"],
+            "explanation": {
+                "text": "Example explanation",
+                "source_ids": ["example-source"],
+            },
+        }
+    )
+
+    assert point.source_locators == []
+    assert point.explanation is not None
+    assert point.explanation.source_locators == []
+
+
 def test_fabry_guide_retains_x_linked_inheritance_context() -> None:
     guide = load_guides()[("mesh:D000795", "zh-CN")]
     source_ids = {source.id for source in guide.sources}
@@ -164,6 +334,21 @@ def test_fabry_guide_retains_x_linked_inheritance_context() -> None:
     assert "继承变异不代表" in inheritance.explanation.text
     assert inheritance.explanation.source_ids == ["genereviews-fabry"]
     assert set(inheritance.source_ids) <= source_ids
+
+
+def test_fabry_inheritance_answer_points_to_supporting_source_sections() -> None:
+    guide = load_guides()[("mesh:D000795", "zh-CN")]
+    what_is = next(topic for topic in guide.topics if topic.id == "what_is")
+    inheritance = next(
+        point for point in what_is.key_points if point.id == "what-is-inheritance"
+    )
+    locators = {
+        locator.source_id: locator
+        for locator in inheritance.source_locators
+    }
+    # Section names and anchors are verified by hand during content review.
+    assert set(locators) == {"medlineplus-genetics", "genereviews-fabry"}
+    assert all(locator.section and locator.note for locator in locators.values())
 
 
 def test_fabry_guide_explains_required_terms_and_research_context() -> None:
