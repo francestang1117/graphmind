@@ -495,6 +495,90 @@ describe("DiseaseGuidePage", () => {
     ).toBeVisible();
   });
 
+  it("shows the section for the clicked answer citation, and falls back for other claims", async () => {
+    const user = userEvent.setup();
+    const guideWithLocator = structuredClone(guide);
+    const point = guideWithLocator.topics
+      .find((topic) => topic.id === "what_is")
+      ?.key_points.find((candidate) => candidate.id === "what-is-inheritance");
+
+    if (!point) {
+      throw new Error("Inheritance fixture is missing");
+    }
+
+    // The answer has a locator. Its explanation cites the same source without one.
+    Object.assign(point, {
+      source_locators: [
+        {
+          source_id: referenceSource.id,
+          section: "Genetic counseling",
+          anchor: "genetic-counseling",
+          note: "说明家族成员可能如何遗传相关变异。",
+        },
+      ],
+    });
+
+    api.getDiseaseGuide.mockResolvedValue(guideWithLocator);
+
+    render(<DiseaseGuidePage onOpenMySources={vi.fn()} />, { wrapper });
+    await user.click(screen.getByRole("button", { name: /认识法布雷病/ }));
+
+    const familyPath = await screen.findByRole("button", {
+      name: /我担心家人是否会遗传/,
+    });
+    await user.click(familyPath);
+
+    const answerBlock = screen
+      .getByText("父母传递相关变异的方式不同。")
+      .closest(".disease-guide-point-answer-block");
+    expect(answerBlock).not.toBeNull();
+
+    const answerCitation = within(answerBlock as HTMLElement).getByRole("button", {
+      name: /查看依据 2：NCBI Bookshelf/,
+    });
+    await user.click(answerCitation);
+
+    const dialog = screen.getByRole("dialog", {
+      name: /Fabry Disease - GeneReviews.*Genetic counseling/,
+    });
+    expect(
+      within(dialog).getByText("说明家族成员可能如何遗传相关变异。"),
+    ).toBeVisible();
+
+    const sectionLink = within(dialog).getByRole("link", {
+      name: /打开「Genetic counseling」部分/,
+    });
+    expect(sectionLink).toHaveAttribute(
+      "href",
+      `${referenceSource.url}#genetic-counseling`,
+    );
+    expect(sectionLink).toHaveAttribute("target", "_blank");
+
+    expect(
+      within(dialog).getByRole("link", { name: /打开原始来源/ }),
+    ).toHaveAttribute("href", referenceSource.url);
+
+    await user.keyboard("{Escape}");
+    expect(answerCitation).toHaveFocus();
+
+    const explanationBlock = screen
+      .getByText("具体家族风险需要结合遗传检测和家系信息评估。")
+      .closest(".disease-guide-point-explanation-block");
+    expect(explanationBlock).not.toBeNull();
+
+    const explanationCitation = within(explanationBlock as HTMLElement).getByRole("button", {
+      name: /查看依据 2：NCBI Bookshelf/,
+    });
+    await user.click(explanationCitation);
+
+    const plainDialog = screen.getByRole("dialog", {
+      name: "Fabry Disease - GeneReviews",
+    });
+    expect(
+      within(plainDialog).queryByText(/支持这句话的部分/),
+    ).not.toBeInTheDocument();
+  });
+
   it("keeps source numbering stable and reports search failures", async () => {
     const user = userEvent.setup();
     api.searchDiseaseGuides.mockRejectedValue(new Error("network"));

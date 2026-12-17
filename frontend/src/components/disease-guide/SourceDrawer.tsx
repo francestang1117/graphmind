@@ -1,14 +1,15 @@
 import { ExternalLink, X } from "lucide-react";
-import type { DiseaseGuideSource } from "../../services/api";
+import type { DiseaseGuideSource, DiseaseGuideSourceLocator } from "../../services/api";
 import { sourceLanguageLabels } from "./sourceLabels";
 import { useEffect, useRef } from "react";
 
 interface SourceDrawerProps {
   source: DiseaseGuideSource;
+  locator?: DiseaseGuideSourceLocator | null;
   onClose: () => void;
 }
 
-export default function SourceDrawer({ source, onClose }: SourceDrawerProps) {
+export default function SourceDrawer({ source, locator, onClose }: SourceDrawerProps) {
   const drawerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -59,13 +60,19 @@ export default function SourceDrawer({ source, onClose }: SourceDrawerProps) {
 
   }, [source, onClose]);
 
+  const sectionUrl = locator ? sourceSectionUrl(source.url, locator.anchor) : null;
+
   return (
     <div className="disease-guide-source-backdrop" role="presentation" onClick={onClose}>
       <aside
         className="disease-guide-source-drawer"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="disease-guide-source-title"
+        aria-labelledby={
+          locator
+            ? "disease-guide-source-title disease-guide-source-section"
+            : "disease-guide-source-title"
+        }
         ref={drawerRef}
         tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
@@ -89,10 +96,37 @@ export default function SourceDrawer({ source, onClose }: SourceDrawerProps) {
         {source.usage_note && (
           <p className="disease-guide-source-usage">本指南使用它来：{source.usage_note}</p>
         )}
+        {locator && (
+          <div className="disease-guide-source-locator">
+            <p id="disease-guide-source-section" className="disease-guide-source-section">
+              支持这句话的部分：{locator.section}
+            </p>
+            {locator.note && (
+              <p className="disease-guide-source-note">{locator.note}</p>
+            )}
+            {sectionUrl && (
+              <a
+                className="disease-guide-source-link"
+                href={sectionUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                打开「{locator.section}」部分（新标签页） <ExternalLink size={14} aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        )}
         <a className="disease-guide-source-link" href={source.url} target="_blank" rel="noreferrer">
           打开原始来源 <ExternalLink size={14} />
         </a>
       </aside>
     </div>
   );
+}
+
+function sourceSectionUrl(sourceUrl: string, anchor: string): string | null {
+  if (!anchor) return null;
+  const url = new URL(sourceUrl);
+  url.hash = anchor;
+  return url.toString();
 }

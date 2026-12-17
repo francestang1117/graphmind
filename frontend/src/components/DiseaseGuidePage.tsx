@@ -527,6 +527,7 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
                 <SourceLinks
                   sourceIds={guideQuery.data.overview.source_ids}
                   sources={guideQuery.data.sources}
+                  locators={guideQuery.data.overview.source_locators}
                   onOpen={openSource}
                 />
                 {firstTopic && (
@@ -588,6 +589,7 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
                     <SourceLinks
                       sourceIds={topic.summary.source_ids}
                       sources={guideQuery.data.sources}
+                      locators={topic.summary.source_locators}
                       onOpen={openSource}
                     />
                     <div className="disease-guide-points">
@@ -717,7 +719,11 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
           </section>
 
           {selectedSource && (
-            <SourceDrawer source={selectedSource} onClose={closeSource} />
+            <SourceDrawer
+              source={selectedSource}
+              locator={openCitation?.locator}
+              onClose={closeSource}
+            />
           )}
         </>
       )}
@@ -752,8 +758,13 @@ function GuidePoint({
     ? point.source_ids.filter((id) => !contextSourceIds.has(id))
     : [];
   const explanationSourceIds = point.explanation?.source_ids ?? [];
+  const answerLocators = point.source_locators ?? [];
+  const explanationLocators = point.explanation?.source_locators ?? [];
+
+  // Merge the citation rows only when they would open identical drawers.
   const explanationSharesAnswerSources = Boolean(point.explanation)
-    && sameSourceIds(point.source_ids, explanationSourceIds);
+    && sameSourceIds(point.source_ids, explanationSourceIds)
+    && sameLocators(answerLocators, explanationLocators);
 
   return (
     <article className="disease-guide-point" id={`guide-point-${point.id}`}>
@@ -788,7 +799,12 @@ function GuidePoint({
           <div className="disease-guide-point-answer-block">
             <p className="disease-guide-point-answer">{point.text}</p>
             {(!point.explanation || !explanationSharesAnswerSources) && (
-              <SourceLinks sourceIds={point.source_ids} sources={sources} onOpen={onOpenSource} />
+              <SourceLinks
+                sourceIds={point.source_ids}
+                sources={sources}
+                locators={answerLocators}
+                onOpen={onOpenSource}
+              />
             )}
           </div>
           {point.explanation && (
@@ -797,6 +813,7 @@ function GuidePoint({
               <SourceLinks
                 sourceIds={explanationSharesAnswerSources ? point.source_ids : explanationSourceIds}
                 sources={sources}
+                locators={explanationLocators}
                 onOpen={onOpenSource}
               />
             </div>
@@ -808,6 +825,7 @@ function GuidePoint({
               <SourceLinks
                 sourceIds={point.why_it_matters.source_ids}
                 sources={sources}
+                locators={point.why_it_matters.source_locators}
                 onOpen={onOpenSource}
               />
             </div>
@@ -898,6 +916,7 @@ function ClinicianQuestionCard({
         <SourceLinks
           sourceIds={question.source_ids}
           sources={sources}
+          locators={question.source_locators}
           onOpen={onOpenSource}
         />
         <button type="button" onClick={copyClinicianQuestion}>
@@ -921,6 +940,19 @@ function sameSourceIds(first: string[], second: string[]) {
   return first.every((sourceId) => secondIds.has(sourceId));
 }
 
+function sameLocators(first: DiseaseGuideSourceLocator[], second: DiseaseGuideSourceLocator[]) {
+  if (first.length !== second.length) return false;
+
+  const secondBySourceId = new Map(second.map((locator) => [locator.source_id, locator]));
+  return first.every((locator) => {
+    const other = secondBySourceId.get(locator.source_id);
+    return other !== undefined
+      && other.section === locator.section
+      && other.anchor === locator.anchor
+      && other.note === locator.note;
+  });
+}
+
 function ResearchClaim({
   title,
   claim,
@@ -928,7 +960,7 @@ function ResearchClaim({
   onOpen,
 }: {
   title: string;
-  claim: { text: string; source_ids: string[] };
+  claim: DiseaseGuideText;
   sources: DiseaseGuideSource[];
   onOpen: OpenSourceHandler;
 }) {
@@ -936,7 +968,12 @@ function ResearchClaim({
     <div className="disease-guide-context-row">
       <h4>{title}</h4>
       <p>{claim.text}</p>
-      <SourceLinks sourceIds={claim.source_ids} sources={sources} onOpen={onOpen} />
+      <SourceLinks
+        sourceIds={claim.source_ids}
+        sources={sources}
+        locators={claim.source_locators}
+        onOpen={onOpen}
+      />
     </div>
   );
 }
@@ -951,13 +988,16 @@ function termSourceIds(term: DiseaseGuideTerm) {
 function SourceLinks({
   sourceIds,
   sources,
+  locators = [],
   onOpen,
 }: {
   sourceIds: string[];
   sources: DiseaseGuideSource[];
+  locators?: DiseaseGuideSourceLocator[];
   onOpen: OpenSourceHandler;
 }) {
   const sourceById = new Map(sources.map((source) => [source.id, source]));
+  const locatorBySourceId = new Map(locators.map((locator) => [locator.source_id, locator]));
   return (
     <div className="disease-guide-source-links" aria-label="引用来源">
       <span>依据</span>
@@ -973,7 +1013,7 @@ function SourceLinks({
               key={sourceId}
               title={source.title}
               aria-label={`查看依据 ${index + 1}：${source.organization} · ${source.title}`}
-              onClick={(event) => onOpen(sourceId, event.currentTarget)}
+              onClick={(event) => onOpen(sourceId, event.currentTarget, locatorBySourceId.get(sourceId))}
             >
               [{index + 1}]
             </button>

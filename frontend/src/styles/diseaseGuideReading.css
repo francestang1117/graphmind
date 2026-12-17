@@ -1057,3 +1057,41 @@
     padding-left: 0;
   }
 }
+
+/* Claim-level source locator in the source drawer. */
+.disease-guide-source-locator {
+  margin-top: 22px;
+  padding: 2px 0 2px 14px;
+  border-left: 3px solid var(--line-strong);
+}
+
+.disease-guide-source-section {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.disease-guide-source-note {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.disease-guide-source-locator .disease-guide-source-link {
+  margin-top: 10px;
+}
+
+.kw-shell-guide .disease-guide-source-locator {
+  border-left-color: #d8c6a2;
+}
+
+.kw-shell-guide .disease-guide-source-section {
+  color: #2d281f;
+}
+
+.kw-shell-guide .disease-guide-source-note {
+  color: #6d5d48;
+}
