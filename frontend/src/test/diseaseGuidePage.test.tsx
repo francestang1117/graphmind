@@ -204,8 +204,11 @@ function wrapper({ children }: PropsWithChildren) {
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
-async function openFamilyPath(user: ReturnType<typeof userEvent.setup>) {
-  api.getDiseaseGuide.mockResolvedValue(guide);
+async function openFamilyPath(
+  user: ReturnType<typeof userEvent.setup>,
+  guideData = guide,
+) {
+  api.getDiseaseGuide.mockResolvedValue(guideData);
   render(<DiseaseGuidePage onOpenMySources={vi.fn()} />, { wrapper });
 
   await user.click(screen.getByRole("button", { name: /认识法布雷病/ }));
@@ -826,5 +829,28 @@ describe("DiseaseGuidePage", () => {
     expect(
       screen.queryByText("复制失败，请选中上面的问题手动复制。"),
     ).not.toBeInTheDocument();
+  });
+
+  it("explains why the clinician question is worth asking", async () => {
+    const user = userEvent.setup();
+    const guideWithRationale = structuredClone(guide);
+    const point = guideWithRationale.topics
+      .find((topic) => topic.id === "what_is")
+      ?.key_points.find((candidate) => candidate.id === "what-is-inheritance");
+
+    if (!point || !("clinician_question" in point) || !point.clinician_question) {
+      throw new Error("Clinician question fixture is missing");
+    }
+
+    // The fixture is typed from a literal without a rationale, so add it this way.
+    Object.assign(point.clinician_question, {
+      rationale: "这能帮助医生了解家族中的遗传情况。",
+    });
+
+    await openFamilyPath(user, guideWithRationale);
+
+    expect(
+      screen.getByText("为什么值得问：这能帮助医生了解家族中的遗传情况。"),
+    ).toBeVisible();
   });
 });

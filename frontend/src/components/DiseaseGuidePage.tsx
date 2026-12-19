@@ -912,6 +912,11 @@ function ClinicianQuestionCard({
     <section className="disease-guide-clinician-question">
       <h5>可以和医生讨论的问题</h5>
       <p>{question.text}</p>
+      {question.rationale && (
+        <p className="disease-guide-clinician-rationale">
+          为什么值得问：{question.rationale}
+        </p>
+      )}
 
       <div className="disease-guide-clinician-actions">
         <SourceLinks
