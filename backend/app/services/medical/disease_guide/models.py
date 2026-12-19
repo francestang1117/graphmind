@@ -83,6 +83,12 @@ class DiseaseGuideText(BaseModel):
         return self
 
 
+class DiseaseGuideClinicianQuestion(DiseaseGuideText):
+    """A question to bring to a clinician, with why it is worth asking."""
+
+    rationale: str = Field(default="", max_length=400)
+
+
 class DiseaseGuideResearchContext(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -114,7 +120,7 @@ class DiseaseGuidePoint(BaseModel):
     question: str = Field(default="", max_length=240)
     explanation: DiseaseGuideText | None = None
     # A suggested question the reader can bring to a clinician.
-    clinician_question: DiseaseGuideText | None = None
+    clinician_question: DiseaseGuideClinicianQuestion | None = None
     why_it_matters: DiseaseGuideText | None = None
     reading_intents: list[GuideReadingIntent] = Field(default_factory=list, max_length=4)
     next_question_ids: list[str] = Field(default_factory=list, max_length=4)
