@@ -7,6 +7,7 @@ import DiseaseTopicMap from "./disease-guide/DiseaseTopicMap";
 import { useDiseaseGuide, useDiseaseGuideSearch } from "../hooks/useDiseaseGuide";
 import "../styles/diseaseGuideReading.css";
 import type {
+  DiseaseGuideClinicianQuestion,
   DiseaseGuidePoint,
   DiseaseGuideReadingIntent,
   DiseaseGuideSearchItem,
@@ -853,7 +854,7 @@ function ClinicianQuestionCard({
   sources,
   onOpenSource,
 }: {
-  question: DiseaseGuideText;
+  question: DiseaseGuideClinicianQuestion;
   sources: DiseaseGuideSource[];
   onOpenSource: OpenSourceHandler;
 }) {
