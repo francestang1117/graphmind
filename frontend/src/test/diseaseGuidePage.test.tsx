@@ -831,7 +831,7 @@ describe("DiseaseGuidePage", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("explains why the clinician question is worth asking", async () => {
+  it("explains why the clinician question is worth asking, on screen and when copied", async () => {
     const user = userEvent.setup();
     const guideWithRationale = structuredClone(guide);
     const point = guideWithRationale.topics
@@ -852,5 +852,17 @@ describe("DiseaseGuidePage", () => {
     expect(
       screen.getByText("为什么值得问：这能帮助医生了解家族中的遗传情况。"),
     ).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "复制" }));
+    await waitFor(() => {
+      expect(screen.getByRole("status")).toHaveTextContent("问题已复制");
+    });
+    expect(await navigator.clipboard.readText()).toBe(
+      [
+        "这次就诊，我需要准备哪些家族病史信息？",
+        "为什么值得问：这能帮助医生了解家族中的遗传情况。",
+        `${referenceSource.title}: ${referenceSource.url}`,
+      ].join("\n"),
+    );
   });
 });

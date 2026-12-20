@@ -36,6 +36,7 @@ interface DiseaseGuidePageProps {
 }
 
 const FABRY_CONCEPT_ID = "mesh:D000795";
+const CLINICIAN_RATIONALE_LABEL = "为什么值得问：";
 const GUIDE_READING_INTENTS: DiseaseGuideReadingIntent[] = ["basics", "family", "treatment", "research"];
 
 const evidenceLabels: Record<DiseaseGuidePoint["evidence_status"], string> = {
@@ -885,6 +886,9 @@ function ClinicianQuestionCard({
     }
 
     const lines = [question.text];
+    if (question.rationale) {
+      lines.push(`${CLINICIAN_RATIONALE_LABEL}${question.rationale}`);
+    }
 
     // Resolve each citation ID to its title and URL.
     for (const sourceId of question.source_ids) {
@@ -914,7 +918,7 @@ function ClinicianQuestionCard({
       <p>{question.text}</p>
       {question.rationale && (
         <p className="disease-guide-clinician-rationale">
-          为什么值得问：{question.rationale}
+          {CLINICIAN_RATIONALE_LABEL}{question.rationale}
         </p>
       )}
 
