@@ -390,6 +390,17 @@ def test_fabry_inheritance_answer_points_to_supporting_source_sections() -> None
     assert all(locator.section and locator.note for locator in locators.values())
 
 
+def test_fabry_inheritance_clinician_question_explains_why_to_ask() -> None:
+    guide = load_guides()[("mesh:D000795", "zh-CN")]
+    what_is = next(topic for topic in guide.topics if topic.id == "what_is")
+    inheritance = next(
+        point for point in what_is.key_points if point.id == "what-is-inheritance"
+    )
+
+    assert inheritance.clinician_question is not None
+    assert inheritance.clinician_question.rationale
+
+
 def test_fabry_guide_explains_required_terms_and_research_context() -> None:
     guide = load_guides()[('mesh:D000795', 'zh-CN')]
     what_is = next(topic for topic in guide.topics if topic.id == "what_is")

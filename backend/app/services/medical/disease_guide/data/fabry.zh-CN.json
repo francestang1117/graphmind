@@ -102,6 +102,7 @@
           },
           "clinician_question": {
             "text": "这次就诊，我需要准备哪些家族病史信息？",
+            "rationale": "提前整理家人的确诊和检查情况，可以帮助医生了解家族病史，并和你讨论接下来还需要了解哪些信息。",
             "source_ids": ["genereviews-fabry"]
           },
           "why_it_matters": {
