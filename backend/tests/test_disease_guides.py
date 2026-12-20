@@ -15,6 +15,7 @@ from app.api.endpoints.disease_guides import (
 from app.core.errors import AppError, register_error_handlers
 from app.services.medical.disease_guide.models import (
     DiseaseGuide,
+    DiseaseGuideClinicianQuestion,
     DiseaseGuidePoint,
     DiseaseGuideSourceLocator,
 )
@@ -131,6 +132,7 @@ def test_guide_rejects_point_with_unknown_next_question() -> None:
     with pytest.raises(ValidationError, match="unknown next questions"):
         DiseaseGuide.model_validate(payload)
 
+
 def test_guide_rejects_clinician_question_source_not_on_the_parent_point() -> None:
     payload = load_guides()[('mesh:D000795', 'zh-CN')].model_dump(mode="json")
     point = payload["topics"][0]["key_points"][0]
@@ -141,6 +143,43 @@ def test_guide_rejects_clinician_question_source_not_on_the_parent_point() -> No
 
     with pytest.raises(ValidationError, match="clinician_question sources"):
         DiseaseGuide.model_validate(payload)
+
+
+def test_guide_accepts_clinician_question_rationale() -> None:
+    payload = load_guides()[("mesh:D000795", "zh-CN")].model_dump(mode="json")
+    point = payload["topics"][0]["key_points"][0]
+    point["clinician_question"] = {
+        "text": "What family history should I bring to this visit?",
+        "rationale": "It helps the clinician see how the condition runs in the family.",
+        "source_ids": [point["source_ids"][0]],
+    }
+
+    validated_guide = DiseaseGuide.model_validate(payload)
+
+    question = validated_guide.topics[0].key_points[0].clinician_question
+    assert question is not None
+    assert question.rationale == (
+        "It helps the clinician see how the condition runs in the family."
+    )
+
+
+def test_clinician_question_rejects_overlong_rationale() -> None:
+    with pytest.raises(ValidationError, match="rationale"):
+        DiseaseGuideClinicianQuestion(
+            text="What family history should I bring to this visit?",
+            source_ids=["genereviews-fabry"],
+            rationale="x" * 401,
+        )
+
+
+def test_clinician_question_defaults_to_empty_rationale() -> None:
+    question = DiseaseGuideClinicianQuestion(
+        text="What family history should I bring to this visit?",
+        source_ids=["genereviews-fabry"]
+    )
+
+    assert question.rationale == ""
+
 
 def test_guide_rejects_why_it_matters_sources_not_on_the_parent_point() -> None:
     payload = load_guides()[('mesh:D000795', 'zh-CN')].model_dump(mode="json")
@@ -349,6 +388,17 @@ def test_fabry_inheritance_answer_points_to_supporting_source_sections() -> None
     # Section names and anchors are verified by hand during content review.
     assert set(locators) == {"medlineplus-genetics", "genereviews-fabry"}
     assert all(locator.section and locator.note for locator in locators.values())
+
+
+def test_fabry_inheritance_clinician_question_explains_why_to_ask() -> None:
+    guide = load_guides()[("mesh:D000795", "zh-CN")]
+    what_is = next(topic for topic in guide.topics if topic.id == "what_is")
+    inheritance = next(
+        point for point in what_is.key_points if point.id == "what-is-inheritance"
+    )
+
+    assert inheritance.clinician_question is not None
+    assert inheritance.clinician_question.rationale
 
 
 def test_fabry_guide_explains_required_terms_and_research_context() -> None:

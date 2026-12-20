@@ -650,6 +650,11 @@ export interface DiseaseGuideText {
   source_locators?: DiseaseGuideSourceLocator[];
 }
 
+export interface DiseaseGuideClinicianQuestion extends DiseaseGuideText {
+  // Why the question is worth asking. The API sends "" when there is none.
+  rationale?: string;
+}
+
 export type DiseaseGuideReadingIntent = "basics" | "family" | "treatment" | "research";
 
 export interface DiseaseGuideReadingPath {
@@ -680,7 +685,7 @@ export interface DiseaseGuidePoint {
   text: string;
   question?: string;
   explanation?: DiseaseGuideText | null;
-  clinician_question?: DiseaseGuideText | null;
+  clinician_question?: DiseaseGuideClinicianQuestion | null;
   why_it_matters?: DiseaseGuideText | null;
   reading_intents?: DiseaseGuideReadingIntent[];
   next_question_ids?: string[];
