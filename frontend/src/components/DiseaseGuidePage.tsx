@@ -36,6 +36,7 @@ interface DiseaseGuidePageProps {
 }
 
 const FABRY_CONCEPT_ID = "mesh:D000795";
+const GUIDE_TRUST_NOTICE = "本指南仅用于帮助了解疾病知识，不构成医疗建议，内容未经临床医生审阅。具体情况请咨询医生。";
 const CLINICIAN_RATIONALE_LABEL = "为什么值得问：";
 const GUIDE_READING_INTENTS: DiseaseGuideReadingIntent[] = ["basics", "family", "treatment", "research"];
 
@@ -492,6 +493,7 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
               <span><ShieldCheck size={14} /> 内容核查至 {guideQuery.data.reviewed_at}</span>
               <span className="verified">治疗信息按日本资料核查</span>
             </div>
+            <p className="disease-guide-trust-notice">{GUIDE_TRUST_NOTICE}</p>
           </header>
 
           <GuideIntentPicker

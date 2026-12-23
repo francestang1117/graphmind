@@ -389,6 +389,27 @@ describe("DiseaseGuidePage", () => {
     expect(onOpenMySources).toHaveBeenCalledTimes(1);
   });
 
+  it("states that the guide is educational and not medical advice before the reading paths", async () => {
+    const user = userEvent.setup();
+    api.getDiseaseGuide.mockResolvedValue(guide);
+    render(<DiseaseGuidePage onOpenMySources={vi.fn()} />, { wrapper });
+
+    await user.click(screen.getByRole("button", { name: /认识法布雷病/ }));
+
+    const notice = await screen.findByText(/不构成医疗建议/);
+    expect(notice).toBeVisible();
+    expect(notice).toHaveTextContent("未经临床医生审阅");
+
+    // Readers meet the notice before choosing a reading path.
+    const familyPath = screen.getByRole("button", {
+      name: /我担心家人是否会遗传/,
+    });
+
+    expect(
+      notice.compareDocumentPosition(familyPath) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("guides readers by intent and offers source-backed next questions", async () => {
     const user = userEvent.setup();
     api.getDiseaseGuide.mockResolvedValue(guide);
