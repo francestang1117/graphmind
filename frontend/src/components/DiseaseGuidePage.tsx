@@ -899,6 +899,8 @@ function ClinicianQuestionCard({
         lines.push(`${source.title}: ${source.url}`);
       }
     }
+    // The copied text travels without the page, so it carries the notice too.
+    lines.push(GUIDE_TRUST_NOTICE);
 
     try {
       await navigator.clipboard.writeText(lines.join("\n"));
