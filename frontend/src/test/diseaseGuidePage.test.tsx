@@ -36,6 +36,8 @@ const referenceSource = {
   usage_note: "用于补充疾病机制和遗传信息。",
 };
 
+const guideNotice = "本指南仅用于帮助了解疾病知识，不构成医疗建议，内容未经临床医生审阅。具体情况请咨询医生。";
+
 const guide = {
   schema_version: "disease-guide-v1" as const,
   concept_id: "mesh:D000795",
@@ -389,6 +391,27 @@ describe("DiseaseGuidePage", () => {
     expect(onOpenMySources).toHaveBeenCalledTimes(1);
   });
 
+  it("states that the guide is educational and not medical advice before the reading paths", async () => {
+    const user = userEvent.setup();
+    api.getDiseaseGuide.mockResolvedValue(guide);
+    render(<DiseaseGuidePage onOpenMySources={vi.fn()} />, { wrapper });
+
+    await user.click(screen.getByRole("button", { name: /认识法布雷病/ }));
+
+    const notice = await screen.findByText(/不构成医疗建议/);
+    expect(notice).toBeVisible();
+    expect(notice).toHaveTextContent("未经临床医生审阅");
+
+    // Readers meet the notice before choosing a reading path.
+    const familyPath = screen.getByRole("button", {
+      name: /我担心家人是否会遗传/,
+    });
+
+    expect(
+      notice.compareDocumentPosition(familyPath) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("guides readers by intent and offers source-backed next questions", async () => {
     const user = userEvent.setup();
     api.getDiseaseGuide.mockResolvedValue(guide);
@@ -668,6 +691,18 @@ describe("DiseaseGuidePage", () => {
     expect(api.getDiseaseGuide).toHaveBeenCalledWith("mesh:D000795", "zh-CN", "JP");
   });
 
+  it("says when treatment information has not been checked for the region", async () => {
+    const user = userEvent.setup();
+    const unverifiedGuide = { ...guide, region_status: "not_verified" as const };
+    api.getDiseaseGuide.mockResolvedValue(unverifiedGuide);
+
+    render(<DiseaseGuidePage onOpenMySources={vi.fn()} />, { wrapper });
+    await user.click(screen.getByRole("button", { name: /认识法布雷病/ }));
+
+    expect(await screen.findByText("治疗信息尚未按日本资料核查")).toBeVisible();
+    expect(screen.queryByText("治疗信息按日本资料核查")).not.toBeInTheDocument();
+  });
+
   it("keeps additional parent sources accessible in research cards", async () => {
     const user = userEvent.setup();
     const guideWithExtraSource = structuredClone(guide);
@@ -800,7 +835,11 @@ describe("DiseaseGuidePage", () => {
       expect(screen.getByRole("status")).toHaveTextContent("问题已复制");
     });
     expect(await navigator.clipboard.readText()).toBe(
-      `这次就诊，我需要准备哪些家族病史信息？\n${referenceSource.title}: ${referenceSource.url}`,
+      [
+        "这次就诊，我需要准备哪些家族病史信息？",
+        `${referenceSource.title}: ${referenceSource.url}`,
+        guideNotice,
+      ].join("\n"),
     );
   });
 
@@ -862,6 +901,7 @@ describe("DiseaseGuidePage", () => {
         "这次就诊，我需要准备哪些家族病史信息？",
         "为什么值得问：这能帮助医生了解家族中的遗传情况。",
         `${referenceSource.title}: ${referenceSource.url}`,
+        guideNotice,
       ].join("\n"),
     );
   });
