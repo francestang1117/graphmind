@@ -7,6 +7,7 @@ import DiseaseTopicMap from "./disease-guide/DiseaseTopicMap";
 import { useDiseaseGuide, useDiseaseGuideSearch } from "../hooks/useDiseaseGuide";
 import "../styles/diseaseGuideReading.css";
 import type {
+  DiseaseGuide,
   DiseaseGuideClinicianQuestion,
   DiseaseGuidePoint,
   DiseaseGuideReadingIntent,
@@ -60,6 +61,19 @@ const sourceGroupDefinitions: Array<{
   { label: "日本药品资料", types: ["regulatory"] },
   { label: "研究登记", types: ["clinical_registry"] },
 ];
+
+const regionNames: Record<string, string> = { JP: "日本" };
+
+function regionCheckLabel(
+  region: string,
+  status: DiseaseGuide["region_status"],
+): string {
+  // Show the code itself for a region without a display name.
+  const regionName = regionNames[region.toUpperCase()] ?? region;
+  return status === "verified"
+    ? `治疗信息按${regionName}资料核查`
+    : `治疗信息尚未按${regionName}资料核查`;
+}
 
 function scrollToGuideSources() {
   const target = document.getElementById("disease-guide-sources");
@@ -491,7 +505,9 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
             </div>
             <div className="disease-guide-meta">
               <span><ShieldCheck size={14} /> 内容核查至 {guideQuery.data.reviewed_at}</span>
-              <span className="verified">治疗信息按日本资料核查</span>
+              <span className={guideQuery.data.region_status === "verified" ? "verified" : "unverified"}>
+                {regionCheckLabel(guideQuery.data.region, guideQuery.data.region_status)}
+              </span>
             </div>
             <p className="disease-guide-trust-notice">{GUIDE_TRUST_NOTICE}</p>
           </header>

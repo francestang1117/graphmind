@@ -691,6 +691,18 @@ describe("DiseaseGuidePage", () => {
     expect(api.getDiseaseGuide).toHaveBeenCalledWith("mesh:D000795", "zh-CN", "JP");
   });
 
+  it("says when treatment information has not been checked for the region", async () => {
+    const user = userEvent.setup();
+    const unverifiedGuide = { ...guide, region_status: "not_verified" as const };
+    api.getDiseaseGuide.mockResolvedValue(unverifiedGuide);
+
+    render(<DiseaseGuidePage onOpenMySources={vi.fn()} />, { wrapper });
+    await user.click(screen.getByRole("button", { name: /认识法布雷病/ }));
+
+    expect(await screen.findByText("治疗信息尚未按日本资料核查")).toBeVisible();
+    expect(screen.queryByText("治疗信息按日本资料核查")).not.toBeInTheDocument();
+  });
+
   it("keeps additional parent sources accessible in research cards", async () => {
     const user = userEvent.setup();
     const guideWithExtraSource = structuredClone(guide);
