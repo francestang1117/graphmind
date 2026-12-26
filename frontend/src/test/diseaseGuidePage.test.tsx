@@ -836,8 +836,10 @@ describe("DiseaseGuidePage", () => {
     });
     expect(await navigator.clipboard.readText()).toBe(
       [
+        `${guide.title} · 可以和医生讨论的问题`,
         "这次就诊，我需要准备哪些家族病史信息？",
         `${referenceSource.title}: ${referenceSource.url}`,
+        `内容核查至 ${guide.reviewed_at}`,
         guideNotice,
       ].join("\n"),
     );
@@ -898,9 +900,11 @@ describe("DiseaseGuidePage", () => {
     });
     expect(await navigator.clipboard.readText()).toBe(
       [
+        `${guide.title} · 可以和医生讨论的问题`,
         "这次就诊，我需要准备哪些家族病史信息？",
         "为什么值得问：这能帮助医生了解家族中的遗传情况。",
         `${referenceSource.title}: ${referenceSource.url}`,
+        `内容核查至 ${guide.reviewed_at}`,
         guideNotice,
       ].join("\n"),
     );
