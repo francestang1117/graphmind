@@ -617,6 +617,8 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
                         <GuidePoint
                           key={point.id}
                           point={point}
+                          guideTitle={guideQuery.data.title}
+                          reviewedAt={guideQuery.data.reviewed_at}
                           sources={guideQuery.data.sources}
                           onOpenSource={openSource}
                           nextQuestions={point.next_question_ids
@@ -753,12 +755,16 @@ function DiseaseGuidePage({ onOpenMySources }: DiseaseGuidePageProps) {
 
 function GuidePoint({
   point,
+  guideTitle,
+  reviewedAt,
   sources,
   onOpenSource,
   nextQuestions,
   onSelectNextQuestion,
 }: {
   point: DiseaseGuidePoint;
+  guideTitle: string;
+  reviewedAt: string;
   sources: DiseaseGuideSource[];
   onOpenSource: OpenSourceHandler;
   nextQuestions: DiseaseGuidePoint[];
@@ -859,6 +865,8 @@ function GuidePoint({
       {point.clinician_question && (
         <ClinicianQuestionCard
           question={point.clinician_question}
+          guideTitle={guideTitle}
+          reviewedAt={reviewedAt}
           sources={sources}
           onOpenSource={onOpenSource}
         />
@@ -870,10 +878,14 @@ function GuidePoint({
 
 function ClinicianQuestionCard({
   question,
+  guideTitle,
+  reviewedAt,
   sources,
   onOpenSource,
 }: {
   question: DiseaseGuideClinicianQuestion;
+  guideTitle: string;
+  reviewedAt: string;
   sources: DiseaseGuideSource[];
   onOpenSource: OpenSourceHandler;
 }) {
@@ -903,7 +915,11 @@ function ClinicianQuestionCard({
       setCopyStatus("idle");
     }
 
-    const lines = [question.text];
+    const lines = [
+      `${guideTitle} · 可以和医生讨论的问题`,
+      question.text,
+    ];
+
     if (question.rationale) {
       lines.push(`${CLINICIAN_RATIONALE_LABEL}${question.rationale}`);
     }
@@ -915,6 +931,9 @@ function ClinicianQuestionCard({
         lines.push(`${source.title}: ${source.url}`);
       }
     }
+
+    lines.push(`内容核查至 ${reviewedAt}`);
+
     // The copied text travels without the page, so it carries the notice too.
     lines.push(GUIDE_TRUST_NOTICE);
 

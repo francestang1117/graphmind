@@ -1990,3 +1990,12 @@ scan past invalid candidates before filling a page, and return an empty page for
 an existing source after its final cursor instead of misreporting a 404. The
 repository and API regressions cover strict response validation, malformed or
 empty reports, terminal cursors, and valid documents following invalid ones.
+
+## 2026-12 - Fabry Guide Print Prototype
+
+The clinician question card print prototype was tested in Chrome. The preview
+contained only the card and reopened successfully after cancellation.
+
+We deferred releasing Print because Copy covers the current one-question
+workflow. Revisit printing when the guide offers a visit sheet with several
+questions, or if readers regularly ask for paper copies.
